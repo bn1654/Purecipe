@@ -16,7 +16,7 @@ services:
       db:
         condition: service_healthy
     networks:
-      - ${PROJECT_NAME}_net
+      - app
 
   db:
     image: mysql:8.4
@@ -35,7 +35,7 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - ${PROJECT_NAME}_net
+      - app
 
   phpmyadmin:
     image: phpmyadmin:5-apache
@@ -53,11 +53,12 @@ services:
       db:
         condition: service_healthy
     networks:
-      - ${PROJECT_NAME}_net
+      - app
 
 volumes:
   mysql_data:
 
 networks:
-  ${PROJECT_NAME}_net:
+  app:
+    name: ${PROJECT_NAME}_net
     driver: bridge

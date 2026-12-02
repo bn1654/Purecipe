@@ -31,15 +31,9 @@ FROM php:8.4-fpm-alpine AS runtime
 
 RUN apk add --no-cache \
     nginx supervisor curl libpng-dev libzip-dev zip unzip \
+    oniguruma-dev \
     && docker-php-ext-install \
-    pdo_mysql \
-    mbstring \
-    exif \
-    pcntl \
-    bcmath \
-    gd \
-    zip \
-    opcache
+    pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
 RUN addgroup -g 1000 -S app && adduser -S app -u 1000 -G app
 WORKDIR /var/www/html
