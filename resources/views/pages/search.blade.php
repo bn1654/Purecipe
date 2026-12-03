@@ -1,93 +1,53 @@
 <x-layouts::public :title="__('Purecipe — Поиск')">
 <div class="wrapper">
-<section class="filter-search-section">
+<section class="filter-search-section" id="search-filters">
 <h1>Puresipe — чистейшие рецепты на всё</h1>
 <form method="get" action="{{ route('search') }}">
 <div class="search-filter-form">
 <h2>Выберите наиболее подходящий рецепт</h2>
 <div class="filter-form">
 <input type="text" class="search-input" name="q" placeholder="Поиск..." value="{{ $q ?? '' }}">
-<div>
-<div class="filter-section">
-ЧТО?
-<div>
-<div>
-<button type="button" class="filter-tag">Суп +</button>
-<button type="button" class="filter-tag">Каша +</button>
-<button type="button" class="filter-tag">Ужин +</button>
+<div class="filter-columns">
+<div class="filter-block" data-type="category">
+<div class="filter-block-title">Предпочитаемые блюда</div>
+<div class="filter-chips">
+@forelse($categories as $category)
+<label class="filter-chip">
+<input type="checkbox" name="categories[]" value="{{ $category->id }}" @checked(in_array($category->id, $selectedCategories ?? []))>
+<span>{{ $category->name }}</span>
+</label>
+@empty
+@include('partials.filter-empty')
+@endforelse
 </div>
-<div class="searched-categories">
-<button type="button">Торт<span>x</span></button>
-</div>
-<div>
-<input type="text" class="category-input" list="cat-1" placeholder="Введите категорию">
-<datalist id="cat-1">
-<option value="Ужин"></option>
-<option value="Суп"></option>
-<option value="Каша"></option>
-<option value="Торт"></option>
+<div class="filter-input-wrap">
+<input type="text" class="category-input" name="category" list="search-categories" placeholder="Введите категорию" value="{{ $categoryInput ?? '' }}">
+<datalist id="search-categories">
+@foreach($categories as $category)
+<option value="{{ $category->name }}"></option>
+@endforeach
 </datalist>
 </div>
 </div>
+<div class="filter-block" data-type="ingredient">
+<div class="filter-block-title">Из ингредиентов...</div>
+<div class="filter-chips">
+@forelse($ingredientSuggestions as $ingredient)
+<label class="filter-chip">
+<input type="checkbox" name="ingredients[]" value="{{ $ingredient->id }}" @checked(in_array($ingredient->id, $selectedIngredients ?? []))>
+<span>{{ $ingredient->name }}</span>
+</label>
+@empty
+@include('partials.filter-empty')
+@endforelse
 </div>
-<div class="filter-section">
-КАКОЙ?
-<div>
-<div>
-<button type="button" class="filter-tag">Торт +</button>
-<button type="button" class="filter-tag">Суп +</button>
-<button type="button" class="filter-tag">Каша +</button>
-<button type="button" class="filter-tag">Ужин +</button>
-</div>
-<div>
-<input type="text" class="category-input" list="cat-2" placeholder="Введите категорию">
-<datalist id="cat-2">
-<option value="Ужин"></option>
-<option value="Суп"></option>
-<option value="Каша"></option>
-<option value="Торт"></option>
+<div class="filter-input-wrap">
+<input type="text" class="category-input" name="ingredient" list="search-ingredients" placeholder="Введите ингредиент" value="{{ $ingredientInput ?? '' }}">
+<datalist id="search-ingredients">
+@foreach($allIngredients as $allIngredient)
+<option value="{{ $allIngredient->name }}"></option>
+@endforeach
 </datalist>
-</div>
-</div>
-</div>
-<div class="filter-section">
-ИЗ ЧЕГО?
-<div>
-<div>
-<button type="button" class="filter-tag">Торт +</button>
-<button type="button" class="filter-tag">Суп +</button>
-<button type="button" class="filter-tag">Каша +</button>
-<button type="button" class="filter-tag">Ужин +</button>
-</div>
-<div>
-<input type="text" class="category-input" list="cat-3" placeholder="Введите категорию">
-<datalist id="cat-3">
-<option value="Ужин"></option>
-<option value="Суп"></option>
-<option value="Каша"></option>
-<option value="Торт"></option>
-</datalist>
-</div>
-</div>
-</div>
-<div class="filter-section">
-КАК?
-<div>
-<div>
-<button type="button" class="filter-tag">Торт +</button>
-<button type="button" class="filter-tag">Суп +</button>
-<button type="button" class="filter-tag">Каша +</button>
-<button type="button" class="filter-tag">Ужин +</button>
-</div>
-<div>
-<input type="text" class="category-input" list="cat-4" placeholder="Введите категорию">
-<datalist id="cat-4">
-<option value="Ужин"></option>
-<option value="Суп"></option>
-<option value="Каша"></option>
-<option value="Торт"></option>
-</datalist>
-</div>
 </div>
 </div>
 </div>
@@ -95,12 +55,17 @@
 <button type="submit" class="filter-search-button">Найти</button>
 </div>
 </form>
+@include('partials.filter-scripts')
 </section>
 <section class="recommendations">
 <div class="title">
 <h2>Результаты по вашему запросу</h2>
 <form method="get">
 @if(!empty($q))<input type="hidden" name="q" value="{{ $q }}">@endif
+@if(!empty($categoryInput))<input type="hidden" name="category" value="{{ $categoryInput }}">@endif
+@if(!empty($ingredientInput))<input type="hidden" name="ingredient" value="{{ $ingredientInput }}">@endif
+@foreach(($selectedCategories ?? []) as $cid)<input type="hidden" name="categories[]" value="{{ $cid }}">@endforeach
+@foreach(($selectedIngredients ?? []) as $iid)<input type="hidden" name="ingredients[]" value="{{ $iid }}">@endforeach
 <label for="sort">Сортировать по</label>
 <select name="sort" id="sort" onchange="this.form.submit()">
 <option value="p" @selected(($sort ?? 'p') === 'p')>Популярное</option>
@@ -108,20 +73,7 @@
 </select>
 </form>
 </div>
-<div class="cards-grid">
-@forelse($recipes ?? [] as $recipe)
-<x-recipe-card :recipe="$recipe" />
-@empty
-@for($i = 0; $i < 9; $i++)
-<x-recipe-card />
-@endfor
-@endforelse
-</div>
-@if(isset($recipes) && method_exists($recipes, 'links'))
-{{ $recipes->links() }}
-@else
-<a href="#">Еще рецепты &#709;</a>
-@endif
+<livewire:pages::search-feed :selected-categories="$selectedCategories" :selected-ingredients="$selectedIngredients" :q="$q" :sort="$sort" />
 </section>
 </div>
 </x-layouts::public>

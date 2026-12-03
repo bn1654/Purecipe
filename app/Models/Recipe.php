@@ -120,6 +120,20 @@ class Recipe extends Model
     }
 
     /**
+     * Filter recipes that contain any of the given ingredient ids.
+     *
+     * @param  array<int, int|string>  $ingredientIds
+     */
+    public function scopeInIngredients(Builder $query, array $ingredientIds): Builder
+    {
+        if ($ingredientIds === []) {
+            return $query;
+        }
+
+        return $query->whereHas('ingredients', fn (Builder $q) => $q->whereIn('ingredients.id', $ingredientIds));
+    }
+
+    /**
      * Order by the requested sort key ("p" = newest, "l" = most liked).
      */
     public function scopeSortBy(Builder $query, ?string $sort): Builder

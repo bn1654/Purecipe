@@ -2,24 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Recipe;
+use App\Support\FilterOptions;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
     /**
-     * Show the home page with the latest published recipes.
+     * Show the home page. The filter passes its selection to the search page,
+     * while the recipe feed is rendered by a Livewire component.
      */
     public function index(): View
     {
-        $recipes = Recipe::query()
-            ->published()
-            ->with(['author', 'images', 'ingredients', 'categories'])
-            ->withCount('commentaries')
-            ->orderByDesc('creation_date')
-            ->limit(9)
-            ->get();
-
-        return view('pages::home', compact('recipes'));
+        return view('pages::home', [
+            'categories' => FilterOptions::categories(),
+            'ingredientSuggestions' => FilterOptions::ingredientSuggestions(),
+            'allIngredients' => FilterOptions::allIngredients(),
+        ]);
     }
 }

@@ -1,0 +1,1 @@
+<span class="filter-empty">Нет данных для выбора</span>

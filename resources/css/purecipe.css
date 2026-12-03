@@ -406,18 +406,6 @@ main {
     display: inline-block;
 }
 
-.ingredient-tag:nth-child(1) {
-    background: linear-gradient(to right, #734836 52%, #F0ECDF 52%);
-}
-
-.ingredient-tag:nth-child(2) {
-    background: linear-gradient(to right, #734836 30%, #F0ECDF 30%);
-}
-
-.ingredient-tag:nth-child(3) {
-    background: linear-gradient(to right, #734836 15%, #F0ECDF 15%);
-}
-
 .short-description {
     font-size: 20px;
 }
@@ -1590,4 +1578,124 @@ main {
 /* ===== HELPERS ===== */
 .flex-div {
     display: flex;
+}
+
+/* ===== FILTER (two-column chips) ===== */
+.filter-form > .filter-columns {
+    display: flex;
+    gap: 4%;
+    padding: 2% 5%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.filter-block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+    min-width: 0;
+}
+
+.filter-block-title {
+    font-size: 24px;
+    color: #452A31;
+    text-align: center;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    width: 100%;
+}
+
+.filter-chip {
+    cursor: pointer;
+}
+
+.filter-chip input {
+    display: none;
+}
+
+.filter-chip span {
+    display: inline-block;
+    padding: 0.35em 0.9em;
+    background-color: #BF7B4C;
+    color: #452A31;
+    border-radius: 6px;
+    font-size: 16px;
+    border: 2px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip input:checked + span {
+    background-color: #734836;
+    color: #F0ECDF;
+    border-color: #452A31;
+}
+
+.filter-input-wrap {
+    width: 90%;
+}
+
+.filter-input-wrap .category-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    text-align: center;
+    padding: 0.4em;
+    background-color: #F0ECDF;
+    color: #452A31;
+}
+
+.filter-empty {
+    color: #734836;
+    font-size: 16px;
+}
+
+/* ===== RECIPE FEED (infinite scroll) ===== */
+.recipe-feed {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.feed-sentinel {
+    padding: 1.5em 0;
+}
+
+.load-more-button {
+    border: none;
+    background-color: #BF7B4C;
+    color: #452A31;
+    font-size: 18px;
+    padding: 0.5em 2em;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.feed-end {
+    margin: 2% 0 1%;
+    font-size: 22px;
+    color: #452A31;
+    text-align: center;
+}
+
+.feed-end a {
+    color: #734836;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.search-empty {
+    margin: 2% 0;
+    font-size: 22px;
+    color: #452A31;
+    text-align: center;
 }

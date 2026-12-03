@@ -2,62 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Recipe;
+use App\Models\Category;
+use App\Models\Ingredient;
+use App\Support\FilterOptions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class RecipeController extends Controller
 {
     /**
-     * Search recipes with optional query, sorting and category filters.
+     * Search recipes with query, category and ingredient filters plus sorting.
      */
     public function search(Request $request): View
     {
         $q = trim((string) $request->string('q'));
         $sort = $request->string('sort')->toString() ?: 'p';
 
-        $recipes = Recipe::query()
-            ->published()
-            ->search($q)
-            ->sortBy($sort)
-            ->with(['author', 'images', 'ingredients', 'categories'])
-            ->withCount('commentaries')
-            ->paginate(9)
-            ->withQueryString();
+        $categoryIds = $this->resolveIds(
+            (array) $request->input('categories', []),
+            (string) $request->input('category', ''),
+            Category::class
+        );
 
-        return view('pages::search', compact('recipes', 'q', 'sort'));
+        $ingredientIds = $this->resolveIds(
+            (array) $request->input('ingredients', []),
+            (string) $request->input('ingredient', ''),
+            Ingredient::class
+        );
+
+        return view('pages::search', [
+            'q' => $q,
+            'sort' => $sort,
+            'categories' => FilterOptions::categories(),
+            'ingredientSuggestions' => FilterOptions::ingredientSuggestions(),
+            'allIngredients' => FilterOptions::allIngredients(),
+            'selectedCategories' => $categoryIds,
+            'selectedIngredients' => $ingredientIds,
+            'categoryInput' => (string) $request->input('category', ''),
+            'ingredientInput' => (string) $request->input('ingredient', ''),
+        ]);
     }
 
     /**
-     * Show the most liked recipes on the site.
+     * Merge selected ids with an optional free-text name (from the autocomplete input).
+     *
+     * @param  array<int, mixed>  $ids
+     * @return array<int, int>
      */
-    public function popular(): View
+    private function resolveIds(array $ids, string $name, string $modelClass): array
     {
-        $recipes = Recipe::query()
-            ->published()
-            ->orderByDesc('likes')
-            ->with(['author', 'images', 'ingredients', 'categories'])
-            ->withCount('commentaries')
-            ->paginate(9);
+        $ids = array_values(array_filter(array_map('intval', $ids)));
 
-        return view('pages::recipes.popular', compact('recipes'));
-    }
+        $name = trim($name);
 
-    /**
-     * Show the seasonal selection with an optional sort order.
-     */
-    public function seasonal(Request $request): View
-    {
-        $sort = $request->string('sort')->toString() ?: 'p';
+        if ($name !== '') {
+            $matchedId = $modelClass::query()->where('name', $name)->value('id');
 
-        $recipes = Recipe::query()
-            ->published()
-            ->sortBy($sort)
-            ->with(['author', 'images', 'ingredients', 'categories'])
-            ->withCount('commentaries')
-            ->paginate(9)
-            ->withQueryString();
+            if ($matchedId) {
+                $ids[] = (int) $matchedId;
+            }
+        }
 
-        return view('pages::recipes.seasonal', compact('recipes', 'sort'));
+        return array_values(array_unique($ids));
     }
 }

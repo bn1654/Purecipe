@@ -33,8 +33,6 @@
                                     <img src="{{ asset('media/images/find-image.svg') }}" alt="Поиск">
                                 </button>
                             </form>
-                            <a href="{{ route('recipes.popular') }}" class="nav-link">Популярное</a>
-                            <a href="{{ route('recipes.seasonal') }}" class="nav-link long-link">Лучшее по сезону</a>
                         </div>
                     </div>
                     <div class="right-nav">

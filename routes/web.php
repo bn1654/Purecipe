@@ -10,10 +10,6 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('search', [RecipeController::class, 'search'])->name('search');
 
-Route::get('popular', [RecipeController::class, 'popular'])->name('recipes.popular');
-
-Route::get('seasonal', [RecipeController::class, 'seasonal'])->name('recipes.seasonal');
-
 // Public user profile
 Route::get('user/{user}', [UserController::class, 'show'])->name('user.profile');
 
