@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class CommentaryStatus extends Model
+{
+    public $timestamps = false;
+
+    protected $fillable = ['name'];
+
+
+    public function commentaries()
+    {
+        return $this->hasMany(Commentary::class);
+    }
+}

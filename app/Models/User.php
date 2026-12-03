@@ -15,6 +15,10 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $login
+ * @property int|null $avatar_id
+ * @property Carbon|null $registration_date
+ * @property int $role_id
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -24,7 +28,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'login', 'avatar_id', 'registration_date', 'role_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -40,6 +44,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'registration_date' => 'date',
             'password' => 'hashed',
         ];
     }
@@ -54,5 +59,38 @@ class User extends Authenticatable
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
+    }
+
+
+    // ===== Relationships =====
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function avatar()
+    {
+        return $this->belongsTo(Image::class, 'avatar_id');
+    }
+
+    public function recipes()
+    {
+        return $this->hasMany(Recipe::class, 'author_id');
+    }
+
+    public function commentaries()
+    {
+        return $this->hasMany(Commentary::class, 'author_id');
+    }
+
+    public function recipeReports()
+    {
+        return $this->hasMany(RecipeReport::class, 'author_id');
+    }
+
+    public function commentaryReports()
+    {
+        return $this->hasMany(CommentaryReport::class, 'author_id');
     }
 }
