@@ -1,54 +1,27 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
-
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
-
-
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
-
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
-
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
-
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
-
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-    </div>
-</x-layouts::auth>
+<x-layouts::public :title="__('Purecipe — Вход')">
+<div class="wrapper">
+<div class="auth-container">
+<h1>Вход</h1>
+<div class="auth-form-wrapper">
+<div class="auth-tabs">
+<a href="{{ route('login') }}" class="tab active">Вход</a>
+<a href="{{ route('register') }}" class="tab">Регистрация</a>
+</div>
+<form method="POST" action="{{ route('login.store') }}">
+@csrf
+<div class="auth-form">
+<div class="form-group">
+<label for="username">Имя пользователя</label>
+<input type="text" id="username" name="email" value="{{ old('email') }}" required>
+</div>
+<div class="form-group">
+<label for="password">Пароль</label>
+<input type="password" id="password" name="password" required>
+</div>
+</div>
+<button type="submit" class="submit-button">Войти</button>
+</form>
+</div>
+</div>
+</div>
+</x-layouts::public>
