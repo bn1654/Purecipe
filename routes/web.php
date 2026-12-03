@@ -1,17 +1,22 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\RecipeController;
-use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+
+// Uploaded images are stored outside the public directory (storage/app/uploads).
+Route::get('uploads/{path}', [MediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('media.show');
 
 // Public discovery pages (thin controllers + Blade)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('search', [RecipeController::class, 'search'])->name('search');
 
-// Public user profile
-Route::get('user/{user}', [UserController::class, 'show'])->name('user.profile');
+// Public user profile (editable only by its owner)
+Route::livewire('user/{user}', 'pages::user.profile')->whereNumber('user')->name('user.profile');
 
 Route::view('confirm-email', 'pages::auth.confirm-email')->name('confirm.email');
 

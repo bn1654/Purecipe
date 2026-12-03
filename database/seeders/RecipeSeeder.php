@@ -55,6 +55,15 @@ class RecipeSeeder extends Seeder
             ]
         );
 
+        // Give demo users avatars (template images are allowed to live in public/media).
+        $author->update([
+            'avatar_id' => Image::firstOrCreate(['path' => 'media/images/user-avatar.png'])->id,
+        ]);
+
+        $commenter->update([
+            'avatar_id' => Image::firstOrCreate(['path' => 'media/images/comment-author-img.png'])->id,
+        ]);
+
         foreach ($this->recipesData() as $index => $data) {
             $this->seedRecipe($data, $index, $author, $commenter, $publishedId, $commentStatusId, $gramUnitId);
         }

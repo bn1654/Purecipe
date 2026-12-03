@@ -17,6 +17,8 @@ public function mount(): void
         ->map(fn ($r) => [
             'id' => $r->id,
             'sender' => $r->author?->name ?? 'Неизвестно',
+            'sender_id' => $r->author_id,
+            'sender_avatar' => $r->author?->avatar?->url ?? asset('media/images/user-avatar.png'),
             'reason' => $r->reason,
             'recipe' => $r->recipe?->name ?? 'Рецепт удалён',
             'time' => $r->recipe?->cooking_time,
@@ -29,9 +31,13 @@ public function mount(): void
         ->map(fn ($r) => [
             'id' => $r->id,
             'sender' => $r->author?->name ?? 'Неизвестно',
+            'sender_id' => $r->author_id,
+            'sender_avatar' => $r->author?->avatar?->url ?? asset('media/images/user-avatar.png'),
             'reason' => $r->reason,
             'comment_text' => $r->commentary?->text ?? 'Комментарий удалён',
             'comment_author' => $r->commentary?->author?->name ?? 'Неизвестно',
+            'comment_author_id' => $r->commentary?->author_id,
+            'comment_author_avatar' => $r->commentary?->author?->avatar?->url ?? asset('media/images/comment-author-img.png'),
         ])
         ->toArray();
 }
@@ -91,7 +97,7 @@ public function deleteComment(int $id): void
 <div class="report-card recipe-card" wire:key="rr-{{ $report['id'] }}">
 <h3>Рецепт</h3>
 <div class="card-content">
-<div class="user-info-text">Отправитель: <span>{{ $report['sender'] }}</span></div>
+<div class="user-info-text">Отправитель: <a class="author-link report-user" href="{{ route('user.profile', $report['sender_id']) }}"><span class="report-avatar"><img src="{{ $report['sender_avatar'] }}" alt="avatar"></span>{{ $report['sender'] }}</a></div>
 <span>Причина жалобы:</span>
 <p class="report-reason">{{ $report['reason'] }}</p>
 <div class="recipe-report-info">
@@ -115,10 +121,10 @@ public function deleteComment(int $id): void
 <div class="report-card comment-card" wire:key="cr-{{ $report['id'] }}">
 <h3>Комментарий</h3>
 <div class="card-content">
-<div class="user-info-text">Отправитель: <span>{{ $report['sender'] }}</span></div>
+<div class="user-info-text">Отправитель: <a class="author-link report-user" href="{{ route('user.profile', $report['sender_id']) }}"><span class="report-avatar"><img src="{{ $report['sender_avatar'] }}" alt="avatar"></span>{{ $report['sender'] }}</a></div>
 <span>Причина жалобы:</span>
 <p class="report-reason">{{ $report['reason'] }}</p>
-<span>Комментарий (от {{ $report['comment_author'] }})</span>
+<span>Комментарий (от @if($report['comment_author_id'])<a class="author-link report-user" href="{{ route('user.profile', $report['comment_author_id']) }}"><span class="report-avatar"><img src="{{ $report['comment_author_avatar'] }}" alt="avatar"></span>{{ $report['comment_author'] }}</a>@else {{ $report['comment_author'] }} @endif)</span>
 <div class="comment-text-block"><p>{{ $report['comment_text'] }}</p></div>
 <div class="card-actions">
 <button class="btn-warning" wire:click="dismissReport({{ $report['id'] }})">Отклонить жалобу</button>

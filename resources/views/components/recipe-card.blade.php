@@ -18,11 +18,7 @@
         $title = $recipe->name;
         $url = route('recipes.detail', $recipe);
         $firstImage = $recipe->images->first();
-        $preview = $firstImage
-            ? (\Illuminate\Support\Str::startsWith($firstImage->path, ['http://', 'https://'])
-                ? $firstImage->path
-                : asset($firstImage->path))
-            : asset('media/images/preview.png');
+        $preview = $firstImage?->url ?? asset('media/images/preview.png');
         $time = $recipe->cooking_time ?? '—';
         $description = $recipe->description ?? '';
         $comments = $recipe->commentaries_count ?? $recipe->commentaries->count();

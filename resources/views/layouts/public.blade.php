@@ -41,7 +41,7 @@
                             <div class="user-menu">
                                 <button type="button" class="login-link user-menu-toggle" onclick="this.closest('.user-menu').classList.toggle('open')">
                                     <div class="login-image">
-                                        <img src="{{ asset('media/images/login-image.svg') }}" alt="profile">
+                                        <img src="{{ auth()->user()?->avatar?->url ?? asset('media/images/user-avatar.png') }}" alt="profile">
                                     </div>
                                     {{ auth()->user()->name }}
                                     <span class="user-menu-caret">&#9662;</span>
@@ -97,11 +97,18 @@
 
         <script>
             document.addEventListener('click', function (event) {
-                document.querySelectorAll('.user-menu.open').forEach(function (menu) {
+                document.querySelectorAll('.user-menu.open, .profile-menu-wrap.open').forEach(function (menu) {
                     if (!menu.contains(event.target)) {
                         menu.classList.remove('open');
                     }
                 });
+            });
+
+            window.addEventListener('profile-saved', function () {
+                var modal = document.getElementById('profile-edit-modal');
+                if (modal) {
+                    modal.classList.remove('open');
+                }
             });
         </script>
 

@@ -66,12 +66,8 @@ public function addComment(): void
 <div class="recipe-info-detail">
 @php
 $mainImage = $recipe->images->first();
-$mainImageUrl = $mainImage
-? (\Illuminate\Support\Str::startsWith($mainImage->path, ['http://', 'https://']) ? $mainImage->path : asset($mainImage->path))
-: asset('media/images/preview.png');
-$authorAvatarUrl = $recipe->author?->avatar?->path
-? asset($recipe->author->avatar->path)
-: asset('media/images/user-avatar.png');
+$mainImageUrl = $mainImage?->url ?? asset('media/images/preview.png');
+$authorAvatarUrl = $recipe->author?->avatar?->url ?? asset('media/images/user-avatar.png');
 @endphp
 <div class="recipe-info-title">
 <span>{{ $recipe->name }}</span>
@@ -79,7 +75,7 @@ $authorAvatarUrl = $recipe->author?->avatar?->path
 </div>
 <div class="recipe-info-second">
 <div class="recipe-author-detail">
-<span class="author-name">Автор: {{ $recipe->author?->name ?? 'Неизвестный автор' }}</span>
+<span class="author-name">Автор: @if($recipe->author)<a class="author-link" href="{{ route('user.profile', $recipe->author_id) }}">{{ $recipe->author->name }}</a>@else Неизвестный автор @endif</span>
 <div class="author-avatar"><img src="{{ $authorAvatarUrl }}" alt="author"></div>
 </div>
 <div class="detail-description">{{ $recipe->description }}</div>
@@ -90,7 +86,7 @@ $authorAvatarUrl = $recipe->author?->avatar?->path
 <div class="main-image"><img src="{{ $mainImageUrl }}" alt="main"></div>
 <div class="thumbnail-list">
 @foreach($recipe->images as $img)
-<div class="thumbnail-item"><img src="{{ \Illuminate\Support\Str::startsWith($img->path, ['http://', 'https://']) ? $img->path : asset($img->path) }}" alt="thumb"></div>
+<div class="thumbnail-item"><img src="{{ $img->url }}" alt="thumb"></div>
 @endforeach
 </div>
 </div>
@@ -155,7 +151,7 @@ $calories = (int) $recipe->ingredients->sum(fn ($i) => (int) ($i->calories ?? 0)
 <div class="step"><h3 class="step-number">ШАГ {{ $i + 1 }}:</h3>
 <div class="step-content">
 @if($step->stepImage)
-<div class="step-image"><img src="{{ \Illuminate\Support\Str::startsWith($step->stepImage->path, ['http://', 'https://']) ? $step->stepImage->path : asset($step->stepImage->path) }}" alt="step {{ $i + 1 }}"></div>
+<div class="step-image"><img src="{{ $step->stepImage->url }}" alt="step {{ $i + 1 }}"></div>
 @endif
 <div class="step-description">{{ $step->description }}</div>
 </div></div>
@@ -202,7 +198,7 @@ $cAvatar = $comment->author?->avatar?->path ? asset($comment->author->avatar->pa
 <div class="comment-meta">
 <div class="comment-author">
 <div class="author-avatar"><img src="{{ $cAvatar }}" alt="author"></div>
-<span class="author-name">{{ $comment->author?->name ?? 'Пользователь' }}</span>
+<span class="author-name">@if($comment->author)<a class="author-link" href="{{ route('user.profile', $comment->author_id) }}">{{ $comment->author->name }}</a>@else Пользователь @endif</span>
 <span class="comment-date">{{ $comment->publish_date?->format('d-m-Y') }}</span>
 </div>
 <div class="comment-actions"><button type="button" class="more-button"><img src="{{ asset('media/images/more-img.png') }}" alt="more"></button></div>

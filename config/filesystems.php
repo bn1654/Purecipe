@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Uploaded images (avatars, recipe photos, steps) — stored OUTSIDE the
+        // public directory (not committed to git) and served via the media route.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/uploads'),
+            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
