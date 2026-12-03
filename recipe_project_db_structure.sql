@@ -252,7 +252,7 @@ CREATE TABLE `user` (
   `email` varchar(255) NOT NULL,
   `avatarID` int DEFAULT NULL,
   `registration_date` date NOT NULL,
-  `password` varchar(25) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `login` varchar(50) NOT NULL,
   `roleID` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

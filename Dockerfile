@@ -45,6 +45,7 @@ COPY --from=assets --chown=app:app /app/public/build ./public/build
 
 RUN chown -R app:app storage bootstrap/cache
 
+COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
