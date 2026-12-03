@@ -62,6 +62,15 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * Determine whether the user has the administrator role.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role?->name === Role::ADMIN;
+    }
+
+
     // ===== Relationships =====
 
     public function role()

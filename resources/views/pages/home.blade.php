@@ -99,9 +99,13 @@
 <h2>Результаты по вашему запросу</h2>
 </div>
 <div class="cards-grid">
+@forelse($recipes ?? [] as $recipe)
+<x-recipe-card :recipe="$recipe" />
+@empty
 @for($i = 0; $i < 9; $i++)
 <x-recipe-card />
 @endfor
+@endforelse
 </div>
 <a href="{{ route('search') }}">Еще рецепты &#709;</a>
 </section>

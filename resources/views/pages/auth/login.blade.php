@@ -11,12 +11,14 @@
 @csrf
 <div class="auth-form">
 <div class="form-group">
-<label for="username">Имя пользователя</label>
-<input type="text" id="username" name="email" value="{{ old('email') }}" required>
+<label for="login">Логин</label>
+<input type="text" id="login" name="login" value="{{ old('login') }}" required autofocus>
+@error('login')<span class="hint" style="color:#b00020">{{ $message }}</span>@enderror
 </div>
 <div class="form-group">
 <label for="password">Пароль</label>
 <input type="password" id="password" name="password" required>
+@error('password')<span class="hint" style="color:#b00020">{{ $message }}</span>@enderror
 </div>
 </div>
 <button type="submit" class="submit-button">Войти</button>

@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('login', 50)->unique()->after('email');
+            $table->string('login', 50)->nullable()->unique()->after('email');
             $table->foreignId('avatar_id')->nullable()->constrained('images', 'id')->nullOnDelete()->after('login');
             $table->date('registration_date')->nullable()->after('avatar_id');
-            $table->foreignId('role_id')->constrained('roles', 'id')->after('registration_date');
+            $table->foreignId('role_id')->nullable()->constrained('roles', 'id')->nullOnDelete()->after('registration_date');
         });
     }
 

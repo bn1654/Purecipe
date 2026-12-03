@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class CommentaryStatus extends Model
 {
+    public const PUBLISHED = 'published';
+
+    public const HIDDEN = 'hidden';
+
     public $timestamps = false;
 
     protected $fillable = ['name'];
@@ -13,6 +17,6 @@ class CommentaryStatus extends Model
 
     public function commentaries()
     {
-        return $this->hasMany(Commentary::class);
+        return $this->hasMany(Commentary::class, 'status_id');
     }
 }

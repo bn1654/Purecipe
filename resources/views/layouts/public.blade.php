@@ -40,12 +40,22 @@
                     <div class="right-nav">
                         @auth
                             <a href="{{ route('recipes.create') }}" class="long-link">Добавить рецепты</a>
-                            <a href="{{ route('user.profile', auth().user().getKey()) }}" class="login-link">
-                                <div class="login-image">
-                                    <img src="{{ asset('media/images/login-image.svg') }}" alt="profile">
+                            <div class="user-menu">
+                                <button type="button" class="login-link user-menu-toggle" onclick="this.closest('.user-menu').classList.toggle('open')">
+                                    <div class="login-image">
+                                        <img src="{{ asset('media/images/login-image.svg') }}" alt="profile">
+                                    </div>
+                                    {{ auth()->user()->name }}
+                                    <span class="user-menu-caret">&#9662;</span>
+                                </button>
+                                <div class="user-menu-list">
+                                    <a href="{{ route('user.profile', auth()->user()->getKey()) }}" class="user-menu-item">Профиль</a>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="user-menu-item">Выход</button>
+                                    </form>
                                 </div>
-                                {{ auth().user()->name }}
-                            </a>
+                            </div>
                         @else
                             <a href="{{ route('recipes.create') }}" class="long-link">Добавить рецепты</a>
                             <a href="{{ route('login') }}" class="login-link">
@@ -86,6 +96,16 @@
             </div>
             <span class="copyright-text">Сайт для защиты курсового проекта Purecipe.</span>
         </footer>
+
+        <script>
+            document.addEventListener('click', function (event) {
+                document.querySelectorAll('.user-menu.open').forEach(function (menu) {
+                    if (!menu.contains(event.target)) {
+                        menu.classList.remove('open');
+                    }
+                });
+            });
+        </script>
 
         @fluxScripts
     </body>

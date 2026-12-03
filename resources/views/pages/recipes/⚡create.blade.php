@@ -1,7 +1,11 @@
 <?php
+use App\Actions\Recipes\CreateRecipe;
+use App\Models\Category;
+use App\Models\Unit;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-new #[Title('Purecipe — Создать рецепт')] class extends Component {
+new #[Title('Purecipe — Создать рецепт')] #[Layout('layouts::public')] class extends Component {
 public string $name = '';
 public string $description = '';
 public int $cookingTime = 0;
@@ -11,6 +15,14 @@ public array $ingredients = [['name' => '', 'amount' => '', 'unit' => 'шт.']];
 public array $steps = [['title' => '', 'description' => '']];
 public array $notes = [''];
 public string $season = 'Круглый год';
+public array $categoryOptions = [];
+public array $unitOptions = [];
+
+public function mount(): void
+{
+    $this->categoryOptions = Category::orderBy('id')->pluck('name')->all();
+    $this->unitOptions = Unit::orderBy('id')->pluck('name')->all();
+}
 
 public function addIngredient(): void {
 $this->ingredients[] = ['name' => '', 'amount' => '', 'unit' => 'шт.'];
@@ -24,11 +36,33 @@ $this->steps[] = ['title' => '', 'description' => ''];
 public function addNote(): void {
 $this->notes[] = '';
 }
-public function save(): void {
-// TODO: implement recipe save logic
+
+public function save(): void
+{
+    $this->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'description' => ['nullable', 'string', 'max:2000'],
+        'cookingTime' => ['nullable', 'integer', 'min:0'],
+    ]);
+
+    if (! auth()->check()) {
+        $this->redirectRoute('login');
+        return;
+    }
+
+    $recipe = app(CreateRecipe::class)->execute([
+        'name' => $this->name,
+        'description' => $this->description,
+        'cooking_time' => $this->cookingTime ?: null,
+        'categories' => $this->categories,
+        'ingredients' => $this->ingredients,
+        'steps' => $this->steps,
+        'notes' => $this->notes,
+    ], auth()->id());
+
+    $this->redirectRoute('recipes.detail', ['recipe' => $recipe->id]);
 }
 }; ?>
-<x-layouts::public :title="__('Purecipe — Создать рецепт')">
 <div class="recipe-form-container">
 <h1 class="recipe-form-page-title">Добавление рецепта</h1>
 <form class="recipe-create-form" wire:submit="save">
@@ -42,7 +76,7 @@ public function save(): void {
 <input type="number" class="time-number-input" wire:model="cookingTime" placeholder="0" min="0"> минут</div></div>
 <div class="form-group"><label class="form-label">Категории</label>
 <div class="categories-list">
-@foreach(['Завтрак','Обед','Ужин','Десерт','Закуска','Суп','Салат','Основное'] as $cat)
+@foreach(($categoryOptions ?: ['Завтрак','Обед','Ужин','Десерт','Закуска','Суп','Салат','Основное']) as $cat)
 <label class="category-checkbox">
 <input type="checkbox" wire:model="categories" value="{{ $cat }}"><span>{{ $cat }}</span>
 </label>
@@ -61,7 +95,9 @@ public function save(): void {
 <input type="text" class="ingredient-name-input" wire:model="ingredients.{{ $idx }}.name" placeholder="Название">
 <input type="number" class="ingredient-amount-input" wire:model="ingredients.{{ $idx }}.amount" placeholder="Кол-во" min="0" step="0.1">
 <select class="unit-select" wire:model="ingredients.{{ $idx }}.unit">
-<option>шт.</option><option>гр.</option><option>кг.</option><option>мл.</option><option>л.</option><option>ст.л.</option><option>ч.л.</option><option>щепотка</option><option>по вкусу</option>
+@foreach(($unitOptions ?: ['шт.','гр.','кг.','мл.','л.','ст.л.','ч.л.','щепотка','по вкусу']) as $u)
+<option>{{ $u }}</option>
+@endforeach
 </select>
 <button type="button" class="btn-remove" wire:click="removeIngredient({{ $idx }})">x</button>
 </div>
@@ -96,4 +132,3 @@ public function save(): void {
 </div>
 </form>
 </div>
-</x-layouts::public>

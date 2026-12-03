@@ -1,35 +1,34 @@
 <?php
 
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Public pages
-Route::view('/', 'pages::home')->name('home');
+// Public discovery pages (thin controllers + Blade)
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::view('search', 'pages::search')->name('search');
+Route::get('search', [RecipeController::class, 'search'])->name('search');
 
-Route::view('popular', 'pages::recipes.popular')->name('recipes.popular');
+Route::get('popular', [RecipeController::class, 'popular'])->name('recipes.popular');
 
-Route::view('seasonal', 'pages::recipes.seasonal')->name('recipes.seasonal');
+Route::get('seasonal', [RecipeController::class, 'seasonal'])->name('recipes.seasonal');
 
-Route::livewire('recipes/{id}', 'pages::recipes.detail')
-    ->where('id', '[0-9]+')
-    ->name('recipes.detail');
+// Public user profile
+Route::get('user/{user}', [UserController::class, 'show'])->name('user.profile');
 
 Route::view('confirm-email', 'pages::auth.confirm-email')->name('confirm.email');
 
 // Auth required pages
 Route::middleware(['auth'])->group(function () {
+    // NOTE: "create" MUST be declared before the "recipes/{recipe}" binding route.
     Route::livewire('recipes/create', 'pages::recipes.create')->name('recipes.create');
 
-    Route::livewire('user/{id}', 'pages::user.profile')
-        ->where('id', '[0-9]+')
-        ->name('user.profile');
-});
-
-// Admin pages
-Route::middleware(['auth'])->group(function () {
     Route::livewire('admin', 'pages::admin.dashboard')->name('admin.dashboard');
 });
+
+// Interactive recipe page (Livewire) — declared after "recipes/create".
+Route::livewire('recipes/{recipe}', 'pages::recipes.detail')->name('recipes.detail');
 
 // Authenticated dashboard
 Route::middleware(['auth', 'verified'])->group(function () {

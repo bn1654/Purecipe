@@ -10,9 +10,32 @@
     'likes' => 0,
 ])
 
+@php
+    $url = '#';
+
+    if ($recipe) {
+        $title = $recipe->name;
+        $url = route('recipes.detail', $recipe);
+        $firstImage = $recipe->images->first();
+        $preview = $firstImage
+            ? (\Illuminate\Support\Str::startsWith($firstImage->path, ['http://', 'https://'])
+                ? $firstImage->path
+                : asset($firstImage->path))
+            : asset('media/images/preview.png');
+        $time = $recipe->cooking_time ?? '—';
+        $ingredientNames = $recipe->ingredients->take(3)->pluck('name')->all();
+        $ingredients = $ingredientNames !== [] ? $ingredientNames : ['—'];
+        $description = $recipe->description ?? '';
+        $comments = $recipe->commentaries_count ?? $recipe->commentaries->count();
+        $likes = $recipe->likes ?? 0;
+        $caloriesSum = (int) $recipe->ingredients->sum(fn ($i) => (int) ($i->calories ?? 0));
+        $calories = $caloriesSum > 0 ? $caloriesSum : '—';
+    }
+@endphp
+
 <div class="card">
     <div class="preview">
-        <a href="{{ $recipe ? route('recipes.detail', $recipe) : '#' }}">
+        <a href="{{ $url }}">
             <img src="{{ $preview ?? asset('media/images/preview.png') }}" alt="{{ $title }}">
         </a>
     </div>
@@ -33,7 +56,7 @@
         </div>
         <div class="recipe-description">
             <h3>
-                <a href="{{ $recipe ? route('recipes.detail', $recipe) : '#' }}">
+                <a href="{{ $url }}">
                     {{ $title }}
                 </a>
             </h3>

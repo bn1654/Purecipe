@@ -1,12 +1,65 @@
 <?php
+use App\Models\CommentaryReport;
+use App\Models\RecipeReport;
+use App\Models\ReportStatus;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-new #[Title('Purecipe — Админ-панель')] class extends Component {
-public function dismissReport(int $id): void {}
-public function deleteRecipe(int $id): void {}
-public function deleteComment(int $id): void {}
+new #[Title('Purecipe — Админ-панель')] #[Layout('layouts::public')] class extends Component {
+public array $recipeReports = [];
+public array $commentaryReports = [];
+
+public function mount(): void
+{
+    $this->recipeReports = RecipeReport::with(['recipe', 'author'])
+        ->latest('report_date')
+        ->get()
+        ->map(fn ($r) => [
+            'id' => $r->id,
+            'sender' => $r->author?->name ?? 'Неизвестно',
+            'reason' => $r->reason,
+            'recipe' => $r->recipe?->name ?? 'Рецепт удалён',
+            'time' => $r->recipe?->cooking_time,
+        ])
+        ->toArray();
+
+    $this->commentaryReports = CommentaryReport::with(['commentary.author', 'author'])
+        ->latest('report_date')
+        ->get()
+        ->map(fn ($r) => [
+            'id' => $r->id,
+            'sender' => $r->author?->name ?? 'Неизвестно',
+            'reason' => $r->reason,
+            'comment_text' => $r->commentary?->text ?? 'Комментарий удалён',
+            'comment_author' => $r->commentary?->author?->name ?? 'Неизвестно',
+        ])
+        ->toArray();
+}
+
+public function dismissReport(int $id): void
+{
+    $statusId = ReportStatus::where('name', ReportStatus::DISMISSED)->value('id');
+
+    RecipeReport::whereKey($id)->update(['status_id' => $statusId]);
+    CommentaryReport::whereKey($id)->update(['status_id' => $statusId]);
+
+    $this->mount();
+}
+
+public function deleteRecipe(int $id): void
+{
+    RecipeReport::whereKey($id)->first()?->recipe?->delete();
+
+    $this->mount();
+}
+
+public function deleteComment(int $id): void
+{
+    CommentaryReport::whereKey($id)->first()?->commentary?->delete();
+
+    $this->mount();
+}
 }; ?>
-<x-layouts::public :title="__('Purecipe — Админ-панель')">
 <div class="wrapper">
 <h1 class="admin-page-title">Административная панель Purecipe</h1>
 <div class="admin-page-content">
@@ -34,33 +87,47 @@ public function deleteComment(int $id): void {}
 <div class="reports-section">
 <h2>Жалобы пользователей</h2>
 <div class="reports-container">
-<div class="report-card recipe-card">
+@forelse($recipeReports as $report)
+<div class="report-card recipe-card" wire:key="rr-{{ $report['id'] }}">
 <h3>Рецепт</h3>
 <div class="card-content">
-<div class="user-info-text">Отправитель: <span>Рыба</span></div>
+<div class="user-info-text">Отправитель: <span>{{ $report['sender'] }}</span></div>
 <span>Причина жалобы:</span>
-<p class="report-reason">Я очень хочу, чтобы это удалили</p>
+<p class="report-reason">{{ $report['reason'] }}</p>
 <div class="recipe-report-info">
 <img src="{{ asset('media/images/preview.png') }}" alt="recipe">
 <div class="recipe-info-text">
-<h4>Свинина с овощами на сковородке</h4>
-<div><span>&#128338; 45 мин</span> <span>&#128100; 4 порции</span></div>
-<div>&#11088;&#11088;&#11088;&#11088;&#11088; 4.8 (128 оценок)</div>
+<h4>{{ $report['recipe'] }}</h4>
+<div><span>&#128338; {{ $report['time'] ?? '—' }} мин</span></div>
 </div></div>
 <div class="card-actions">
-<button class="btn-warning" wire:click="dismissReport(1)">Отклонить жалобу</button>
-<button class="btn-danger" wire:click="deleteRecipe(1)">Удалить рецепт</button>
+<button class="btn-warning" wire:click="dismissReport({{ $report['id'] }})">Отклонить жалобу</button>
+<button class="btn-danger" wire:click="deleteRecipe({{ $report['id'] }})">Удалить рецепт</button>
 </div></div></div>
-<div class="report-card comment-card">
+@empty
+<div class="report-card recipe-card">
+<h3>Рецепт</h3>
+<div class="card-content"><div class="comment-text-block"><p>Жалоб на рецепты нет.</p></div></div>
+</div>
+@endforelse
+
+@forelse($commentaryReports as $report)
+<div class="report-card comment-card" wire:key="cr-{{ $report['id'] }}">
 <h3>Комментарий</h3>
 <div class="card-content">
-<div class="user-info-text">Отправитель: <span>Рыба</span></div>
+<div class="user-info-text">Отправитель: <span>{{ $report['sender'] }}</span></div>
 <span>Причина жалобы:</span>
-<p class="report-reason">Я очень хочу, чтобы это удалили</p>
-<span>Комментарий (от Наталья)</span>
-<div class="comment-text-block"><p>Lorem ipsum dolor sit amet.</p></div>
+<p class="report-reason">{{ $report['reason'] }}</p>
+<span>Комментарий (от {{ $report['comment_author'] }})</span>
+<div class="comment-text-block"><p>{{ $report['comment_text'] }}</p></div>
 <div class="card-actions">
-<button class="btn-warning" wire:click="dismissReport(2)">Отклонить жалобу</button>
-<button class="btn-danger" wire:click="deleteComment(1)">Удалить комментарий</button>
-</div></div></div></div></div></div></div>
-</x-layouts::public>
+<button class="btn-warning" wire:click="dismissReport({{ $report['id'] }})">Отклонить жалобу</button>
+<button class="btn-danger" wire:click="deleteComment({{ $report['id'] }})">Удалить комментарий</button>
+</div></div></div>
+@empty
+<div class="report-card comment-card">
+<h3>Комментарий</h3>
+<div class="card-content"><div class="comment-text-block"><p>Жалоб на комментарии нет.</p></div></div>
+</div>
+@endforelse
+</div></div></div></div>

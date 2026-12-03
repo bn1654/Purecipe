@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
@@ -74,5 +75,57 @@ class Recipe extends Model
     public function reports()
     {
         return $this->hasMany(RecipeReport::class);
+    }
+
+
+    /* ===== Query Scopes ===== */
+
+    /**
+     * Only recipes with a "published" status.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->whereHas('status', fn (Builder $q) => $q->where('name', RecipeStatus::PUBLISHED));
+    }
+
+    /**
+     * Search recipes by name or description.
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($term) {
+            $q->where('name', 'like', "%{$term}%")
+                ->orWhere('description', 'like', "%{$term}%");
+        });
+    }
+
+    /**
+     * Filter recipes that belong to any of the given category ids.
+     *
+     * @param  array<int, int|string>  $categoryIds
+     */
+    public function scopeInCategories(Builder $query, array $categoryIds): Builder
+    {
+        if ($categoryIds === []) {
+            return $query;
+        }
+
+        return $query->whereHas('categories', fn (Builder $q) => $q->whereIn('categories.id', $categoryIds));
+    }
+
+    /**
+     * Order by the requested sort key ("p" = newest, "l" = most liked).
+     */
+    public function scopeSortBy(Builder $query, ?string $sort): Builder
+    {
+        return $sort === 'l'
+            ? $query->orderByDesc('likes')
+            : $query->orderByDesc('creation_date');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,44 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call([
+            RoleSeeder::class,
+            RecipeStatusSeeder::class,
+            CommentaryStatusSeeder::class,
+            ReportStatusSeeder::class,
+            UnitSeeder::class,
+            CategorySeeder::class,
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $adminRoleId = Role::where('name', Role::ADMIN)->value('id');
+        $userRoleId = Role::where('name', Role::USER)->value('id');
+
+        User::firstOrCreate(
+            ['email' => 'admin@purecipe.local'],
+            [
+                'name' => 'Администратор',
+                'login' => 'admin',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'role_id' => $adminRoleId,
+                'registration_date' => now()->toDateString(),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'login' => 'test',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'role_id' => $userRoleId,
+                'registration_date' => now()->toDateString(),
+            ]
+        );
+
+        $this->call([
+            RecipeSeeder::class,
         ]);
     }
 }
