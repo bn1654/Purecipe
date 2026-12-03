@@ -67,6 +67,8 @@ body {
     border-top-left-radius: 7px;
     font-size: 20px;
     padding: 0.5em 0 0.5em 1em;
+    background-color: #F0ECDF;
+    color: #452A31;
 }
 
 .find-form > button {
@@ -124,6 +126,7 @@ main {
 
 .search-filter-form > h2 {
     margin-top: 0;
+    margin-bottom: 2%;
     font-size: 40px;
     font-weight: normal;
 }
@@ -151,6 +154,8 @@ main {
     font-size: 24px;
     padding: 0.5em;
     text-align: center;
+    background-color: #F0ECDF;
+    color: #452A31;
 }
 
 .filter-section {
@@ -194,6 +199,8 @@ main {
     border-radius: 8px;
     text-align: center;
     padding-bottom: 0.3em;
+    background-color: #F0ECDF;
+    color: #452A31;
 }
 
 .filter-search-button {
@@ -241,6 +248,12 @@ main {
     text-decoration: none;
     color: #452A31;
     font-size: 32px;
+}
+
+.recommendations > div > h2 {
+    font-size: 48px;
+    font-weight: normal;
+    margin: 0 0 2%;
 }
 
 .cards-grid {
@@ -634,6 +647,9 @@ main {
 
 .notes-list {
     font-size: 32px;
+    list-style: disc;
+    padding-left: 1.5em;
+    margin: 0;
 }
 
 /* ===== RATING ===== */

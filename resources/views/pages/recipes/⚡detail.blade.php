@@ -2,6 +2,7 @@
 use Livewire\Attributes\Title;
 use Livewire\Component;
 new #[Title('Purecipe — Рецепт')] class extends Component {
+public int $id = 0;
 public int $servings = 1;
 public bool $showCommentForm = false;
 public string $newCommentText = '';
