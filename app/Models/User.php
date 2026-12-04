@@ -93,6 +93,24 @@ class User extends Authenticatable
         return $this->hasMany(Commentary::class, 'author_id');
     }
 
+    /**
+     * Recipe votes cast by this user (the "likes" pivot table).
+     */
+    public function recipeLikes()
+    {
+        return $this->belongsToMany(Recipe::class, 'likes')
+            ->withPivot('is_like');
+    }
+
+    /**
+     * Commentary votes cast by this user (the "commentary_likes" pivot table).
+     */
+    public function commentaryLikes()
+    {
+        return $this->belongsToMany(Commentary::class, 'commentary_likes')
+            ->withPivot('is_like');
+    }
+
     public function recipeReports()
     {
         return $this->hasMany(RecipeReport::class, 'author_id');

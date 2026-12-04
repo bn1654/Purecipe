@@ -9,7 +9,7 @@ class RecipeStatusSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([RecipeStatus::PUBLISHED, RecipeStatus::PENDING, RecipeStatus::REJECTED] as $name) {
+        foreach ([RecipeStatus::PUBLISHED, RecipeStatus::PENDING, RecipeStatus::REJECTED, RecipeStatus::DELETED] as $name) {
             RecipeStatus::firstOrCreate(['name' => $name]);
         }
     }

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -55,6 +56,30 @@ class Recipe extends Model
     public function images()
     {
         return $this->belongsToMany(Image::class, 'recipe_images');
+    }
+
+    /**
+     * Votes (likes / dislikes) for this recipe.
+     */
+    public function likes()
+    {
+        return $this->belongsToMany(User::class, 'likes')
+            ->withPivot('is_like');
+    }
+
+    /**
+     * Rating shown on the site: sum of likes minus dislikes.
+     */
+    public function getLikesBalanceAttribute(): int
+    {
+        if (array_key_exists('likes_up_count', $this->attributes) && array_key_exists('likes_down_count', $this->attributes)) {
+            return (int) $this->attributes['likes_up_count'] - (int) $this->attributes['likes_down_count'];
+        }
+
+        return (int) DB::table('likes')
+            ->where('recipe_id', $this->getKey())
+            ->selectRaw('COALESCE(SUM(CASE WHEN is_like = 1 THEN 1 ELSE -1 END), 0) as balance')
+            ->value('balance');
     }
 
     public function steps()
@@ -138,8 +163,15 @@ class Recipe extends Model
      */
     public function scopeSortBy(Builder $query, ?string $sort): Builder
     {
-        return $sort === 'l'
-            ? $query->orderByDesc('likes')
-            : $query->orderByDesc('creation_date');
+        if ($sort !== 'l') {
+            return $query->orderByDesc('creation_date');
+        }
+
+        // Most liked = likes minus dislikes (see the "likes" pivot table).
+        $balance = DB::table('likes')
+            ->selectRaw('COALESCE(SUM(CASE WHEN is_like = 1 THEN 1 ELSE -1 END), 0)')
+            ->whereColumn('likes.recipe_id', 'recipes.id');
+
+        return $query->orderByDesc($balance);
     }
 }

@@ -16,6 +16,7 @@ use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class RecipeSeeder extends Seeder
 {
@@ -135,7 +136,6 @@ class RecipeSeeder extends Seeder
                 'author_id' => $author->id,
                 'creation_date' => Carbon::now()->subDays($index + 1)->toDateString(),
                 'cooking_time' => $data['time'],
-                'likes' => rand(4, 120),
                 'status_id' => $publishedId,
             ]
         );
@@ -152,12 +152,49 @@ class RecipeSeeder extends Seeder
         }
         $recipe->images()->sync($imageIds);
 
+        // Nutrition per 100 g by ingredient name: [carbs, proteins, lipids].
+        $macros = [
+            'Свинина' => [0, 27, 16],
+            'Курица' => [0, 31, 3],
+            'Помидоры' => [4, 1, 0],
+            'Лук репчатый' => [10, 1, 0],
+            'Морковь' => [10, 1, 0],
+            'Овсяные хлопья' => [66, 13, 7],
+            'Молоко' => [5, 3, 3],
+            'Ягоды' => [12, 1, 0],
+            'Мука' => [76, 10, 1],
+            'Какао' => [58, 20, 14],
+            'Сахар' => [100, 0, 0],
+            'Яйца' => [1, 13, 11],
+            'Сыр фета' => [4, 14, 21],
+            'Оливки' => [6, 1, 11],
+            'Картофель' => [17, 2, 0],
+            'Грибы' => [3, 3, 1],
+            'Тыква' => [7, 1, 0],
+            'Сливки' => [3, 2, 20],
+            'Паста' => [75, 13, 1],
+            'Лапша' => [70, 11, 2],
+            'Чеснок' => [33, 6, 0],
+            'Творог' => [3, 18, 5],
+            'Масло' => [0, 0, 82],
+            'Растительное масло' => [0, 0, 99],
+            'Соль' => [0, 0, 0],
+        ];
+
         // Ingredients with quantities
         $ingredientSync = [];
         foreach ($data['ingredients'] as [$ingName, $qty, $calories]) {
-            $ingredient = Ingredient::firstOrCreate(
+            [$carbs, $proteins, $lipids] = $macros[$ingName] ?? [0, 0, 0];
+
+            $ingredient = Ingredient::updateOrCreate(
                 ['name' => $ingName],
-                ['default_unit_id' => $gramUnitId, 'calories' => $calories]
+                [
+                    'default_unit_id' => $gramUnitId,
+                    'calories' => $calories,
+                    'carbohydrates' => $carbs,
+                    'proteins' => $proteins,
+                    'lipids' => $lipids,
+                ]
             );
             $ingredientSync[$ingredient->id] = ['quantity' => $qty];
         }
@@ -188,16 +225,40 @@ class RecipeSeeder extends Seeder
                 'А я добавила немного специй — вышло отлично.',
             ];
             foreach ($comments as $j => $text) {
-                Commentary::create([
+                $commentary = Commentary::create([
                     'author_id' => $j % 2 === 0 ? $commenter->id : $author->id,
                     'recipe_id' => $recipe->id,
                     'publish_date' => Carbon::now()->subDays($j + 1)->toDateString(),
                     'text' => $text,
-                    'likes' => rand(0, 10),
-                    'dislikes' => rand(0, 2),
                     'status_id' => $commentStatusId,
                 ]);
+
+                // Seed comment votes (likes minus dislikes).
+                DB::table('commentary_likes')->updateOrInsert(
+                    ['user_id' => $author->id, 'commentary_id' => $commentary->id],
+                    ['is_like' => true]
+                );
+
+                if ($j % 2 === 0) {
+                    DB::table('commentary_likes')->updateOrInsert(
+                        ['user_id' => $commenter->id, 'commentary_id' => $commentary->id],
+                        ['is_like' => $j !== 2]
+                    );
+                }
             }
+        }
+
+        // Seed recipe votes so "most liked" sorting has real data.
+        DB::table('likes')->updateOrInsert(
+            ['user_id' => $commenter->id, 'recipe_id' => $recipe->id],
+            ['is_like' => true]
+        );
+
+        if ($index % 2 === 0) {
+            DB::table('likes')->updateOrInsert(
+                ['user_id' => $author->id, 'recipe_id' => $recipe->id],
+                ['is_like' => $index % 4 !== 0]
+            );
         }
     }
 }

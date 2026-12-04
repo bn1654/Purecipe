@@ -45,7 +45,11 @@ public function recipes()
     return $this->user->recipes()
         ->published()
         ->with(['author', 'images', 'ingredients', 'categories'])
-        ->withCount('commentaries')
+        ->withCount([
+            'commentaries',
+            'likes as likes_up_count' => fn ($q) => $q->where('likes.is_like', true),
+            'likes as likes_down_count' => fn ($q) => $q->where('likes.is_like', false),
+        ])
         ->orderByDesc('creation_date')
         ->get();
 }

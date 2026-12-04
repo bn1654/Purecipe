@@ -22,7 +22,7 @@
         $time = $recipe->cooking_time ?? '—';
         $description = $recipe->description ?? '';
         $comments = $recipe->commentaries_count ?? $recipe->commentaries->count();
-        $likes = $recipe->likes ?? 0;
+        $likes = $recipe->likes_balance ?? 0;
         $caloriesSum = (int) $recipe->ingredients->sum(fn ($i) => (int) ($i->calories ?? 0));
         $calories = $caloriesSum > 0 ? $caloriesSum : '—';
 

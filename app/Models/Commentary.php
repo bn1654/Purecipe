@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -43,6 +44,30 @@ class Commentary extends Model
     public function status()
     {
         return $this->belongsTo(CommentaryStatus::class, 'status_id');
+    }
+
+    /**
+     * Votes (likes / dislikes) for this commentary.
+     */
+    public function likes()
+    {
+        return $this->belongsToMany(User::class, 'commentary_likes')
+            ->withPivot('is_like');
+    }
+
+    /**
+     * Rating shown on the site: likes minus dislikes.
+     */
+    public function getLikesBalanceAttribute(): int
+    {
+        if (array_key_exists('likes_up_count', $this->attributes) && array_key_exists('likes_down_count', $this->attributes)) {
+            return (int) $this->attributes['likes_up_count'] - (int) $this->attributes['likes_down_count'];
+        }
+
+        return (int) DB::table('commentary_likes')
+            ->where('commentary_id', $this->getKey())
+            ->selectRaw('COALESCE(SUM(CASE WHEN is_like = 1 THEN 1 ELSE -1 END), 0) as balance')
+            ->value('balance');
     }
 
     public function reports()

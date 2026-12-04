@@ -95,6 +95,16 @@
             <span class="copyright-text">Сайт для защиты курсового проекта Purecipe.</span>
         </footer>
 
+        <div class="lightbox" id="image-lightbox" aria-hidden="true">
+            <div class="lightbox-backdrop" onclick="Purecipe.closeLightbox()"></div>
+            <div class="lightbox-inner">
+                <button type="button" class="lightbox-close" onclick="Purecipe.closeLightbox()" aria-label="Закрыть">&times;</button>
+                <button type="button" class="lightbox-nav lightbox-prev" onclick="Purecipe.prevLightbox()" aria-label="Назад">&#8249;</button>
+                <img id="lightbox-image" class="lightbox-image" src="" alt="image">
+                <button type="button" class="lightbox-nav lightbox-next" onclick="Purecipe.nextLightbox()" aria-label="Вперёд">&#8250;</button>
+            </div>
+        </div>
+
         <script>
             document.addEventListener('click', function (event) {
                 document.querySelectorAll('.user-menu.open, .profile-menu-wrap.open').forEach(function (menu) {
@@ -110,6 +120,100 @@
                     modal.classList.remove('open');
                 }
             });
+
+            // Report modal: opened/closed by Livewire browser events.
+            window.addEventListener('open-report', function () {
+                var modal = document.getElementById('report-form-modal');
+                if (modal) {
+                    modal.classList.add('open');
+                }
+            });
+
+            window.addEventListener('report-sent', function () {
+                var modal = document.getElementById('report-form-modal');
+                if (modal) {
+                    modal.classList.remove('open');
+                }
+            });
+
+            // Image lightbox (recipe gallery: switchable; step images: single).
+            window.Purecipe = window.Purecipe || {};
+            (function () {
+                var images = [];
+                var index = 0;
+
+                function overlay() { return document.getElementById('image-lightbox'); }
+
+                function render() {
+                    var box = overlay();
+                    if (!box) return;
+
+                    var img = document.getElementById('lightbox-image');
+                    if (img) {
+                        img.src = images[index] || '';
+                    }
+
+                    var multi = images.length > 1;
+                    box.querySelectorAll('.lightbox-nav').forEach(function (btn) {
+                        btn.style.display = multi ? 'flex' : 'none';
+                    });
+                }
+
+                window.Purecipe.openLightbox = function (urls, i) {
+                    images = Array.isArray(urls) ? urls.slice() : [urls];
+                    index = typeof i === 'number' ? i : 0;
+
+                    var box = overlay();
+                    if (!box) return;
+
+                    box.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                    render();
+                };
+
+                window.Purecipe.closeLightbox = function () {
+                    var box = overlay();
+                    if (box) {
+                        box.classList.remove('open');
+                    }
+                    document.body.style.overflow = '';
+                };
+
+                window.Purecipe.prevLightbox = function () {
+                    if (images.length < 2) return;
+                    index = (index - 1 + images.length) % images.length;
+                    render();
+                };
+
+                window.Purecipe.nextLightbox = function () {
+                    if (images.length < 2) return;
+                    index = (index + 1) % images.length;
+                    render();
+                };
+
+                // Instant servings +/- (updates the input on the client, then
+                // a debounced Livewire request recalculates the values).
+                window.Purecipe.stepServings = function (button, delta) {
+                    var wrap = button.closest('.servings-wrapper-detail');
+                    if (!wrap) return;
+
+                    var input = wrap.querySelector('input[type="number"]');
+                    if (!input) return;
+
+                    var value = Math.max(1, (parseInt(input.value) || 1) + delta);
+                    input.value = value;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+
+                document.addEventListener('keydown', function (event) {
+                    var box = overlay();
+                    if (!box || !box.classList.contains('open')) return;
+
+                    if (event.key === 'Escape') window.Purecipe.closeLightbox();
+                    else if (event.key === 'ArrowLeft') window.Purecipe.prevLightbox();
+                    else if (event.key === 'ArrowRight') window.Purecipe.nextLightbox();
+                });
+            })();
         </script>
 
         @fluxScripts

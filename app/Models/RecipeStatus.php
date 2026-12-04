@@ -12,6 +12,8 @@ class RecipeStatus extends Model
 
     public const REJECTED = 'rejected';
 
+    public const DELETED = 'deleted';
+
     public $timestamps = false;
 
     protected $fillable = ['name'];

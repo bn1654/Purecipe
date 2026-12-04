@@ -44,8 +44,6 @@ CREATE TABLE `commentary` (
   `recipe` int NOT NULL,
   `publish_date` date NOT NULL,
   `text` text NOT NULL,
-  `likes` int DEFAULT '0',
-  `dislikes` int DEFAULT '0',
   `status` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -73,6 +71,30 @@ CREATE TABLE `commentary_report` (
 CREATE TABLE `commentary_status` (
   `statusID` int NOT NULL,
   `name` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `likes` (голоса за рецепты, составной PK)
+--
+
+CREATE TABLE `likes` (
+  `user_id` int NOT NULL,
+  `recipe_id` int NOT NULL,
+  `is_like` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `commentary_likes` (голоса за комментарии, составной PK)
+--
+
+CREATE TABLE `commentary_likes` (
+  `user_id` int NOT NULL,
+  `commentary_id` int NOT NULL,
+  `is_like` tinyint(1) NOT NULL DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -127,7 +149,6 @@ CREATE TABLE `recipe` (
   `authorID` int NOT NULL,
   `creation_date` date NOT NULL,
   `cooking_time` int DEFAULT NULL,
-  `likes` int DEFAULT '0',
   `status` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -290,6 +311,20 @@ ALTER TABLE `commentary_report`
 --
 ALTER TABLE `commentary_status`
   ADD PRIMARY KEY (`statusID`);
+
+--
+-- Индексы таблицы `likes`
+--
+ALTER TABLE `likes`
+  ADD PRIMARY KEY (`user_id`,`recipe_id`),
+  ADD KEY `fk_likes_recipe` (`recipe_id`);
+
+--
+-- Индексы таблицы `commentary_likes`
+--
+ALTER TABLE `commentary_likes`
+  ADD PRIMARY KEY (`user_id`,`commentary_id`),
+  ADD KEY `fk_comm_like_commentary` (`commentary_id`);
 
 --
 -- Индексы таблицы `image`
@@ -516,6 +551,20 @@ ALTER TABLE `commentary`
   ADD CONSTRAINT `fk_commentary_author` FOREIGN KEY (`author`) REFERENCES `user` (`userID`),
   ADD CONSTRAINT `fk_commentary_recipe` FOREIGN KEY (`recipe`) REFERENCES `recipe` (`recipeID`),
   ADD CONSTRAINT `fk_commentary_status` FOREIGN KEY (`status`) REFERENCES `commentary_status` (`statusID`);
+
+--
+-- Ограничения внешнего ключа таблицы `commentary_likes`
+--
+ALTER TABLE `commentary_likes`
+  ADD CONSTRAINT `fk_comm_like_commentary` FOREIGN KEY (`commentary_id`) REFERENCES `commentary` (`commentaryID`),
+  ADD CONSTRAINT `fk_comm_like_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`userID`);
+
+--
+-- Ограничения внешнего ключа таблицы `likes`
+--
+ALTER TABLE `likes`
+  ADD CONSTRAINT `fk_likes_recipe` FOREIGN KEY (`recipe_id`) REFERENCES `recipe` (`recipeID`),
+  ADD CONSTRAINT `fk_likes_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`userID`);
 
 --
 -- Ограничения внешнего ключа таблицы `commentary_report`

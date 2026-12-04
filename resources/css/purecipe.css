@@ -458,11 +458,18 @@ main {
     box-sizing: border-box;
 }
 
-.recipe-info-title .more-button {
+/* Pin the recipe menu wrapper to the right edge of the title row so the
+   three-dot no longer sits inline right after the centered title text. */
+.recipe-info-title > .profile-menu-wrap {
     position: absolute;
     right: 0;
     top: 50%;
     transform: translateY(-50%);
+}
+
+.recipe-info-title .more-button {
+    position: static;
+    transform: none;
 }
 
 .more-button {
@@ -2010,4 +2017,137 @@ main {
     object-fit: cover;
     display: block;
     border-radius: 50%;
+}
+
+/* ===== IMAGE LIGHTBOX ===== */
+.clickable-image {
+    cursor: zoom-in;
+}
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.lightbox.open {
+    display: flex;
+}
+
+.lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.lightbox-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 95vw;
+    max-height: 95vh;
+}
+
+.lightbox-image {
+    display: block;
+    width: min(90vw, 900px);
+    height: min(75vh, 620px);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    object-fit: contain;
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background-color: #BF7B4C;
+    color: #452A31;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background-color: #BF7B4C;
+    color: #452A31;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.lightbox-prev {
+    left: -64px;
+}
+
+.lightbox-next {
+    right: -64px;
+}
+
+@media (max-width: 768px) {
+    .lightbox-prev {
+        left: 4px;
+    }
+
+    .lightbox-next {
+        right: 4px;
+    }
+}
+
+/* ===== NUMBER INPUT (no spinners, +/- buttons are used instead) ===== */
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ===== RATING THANKS ===== */
+.rating-thanks {
+    font-size: 28px;
+    font-weight: 600;
+    color: #452A31;
+    text-align: center;
+    margin-top: 0.5em;
+}
+
+/* ===== COMMENTS (bigger, readable) ===== */
+.comment-text {
+    font-size: 26px;
+    margin: 1em 0;
+}
+
+.comment-author .author-name {
+    font-size: 20px;
+}
+
+.comments-section .form-textarea {
+    font-size: 20px;
+    min-height: 120px;
+    padding: 0.8em 1em;
 }
