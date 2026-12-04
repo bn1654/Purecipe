@@ -1,5 +1,6 @@
 <?php
 use App\Models\Image;
+use App\Models\RecipeStatus;
 use App\Models\User;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -43,14 +44,19 @@ public function registeredAt(): string
 public function recipes()
 {
     return $this->user->recipes()
-        ->published()
-        ->with(['author', 'images', 'ingredients', 'categories'])
+        ->when(
+            $this->isOwner,
+            fn ($query) => $query->whereHas('status', fn ($q) => $q->where('name', '!=', RecipeStatus::DELETED)),
+            fn ($query) => $query->published()
+        )
+        ->with(['author', 'status', 'images', 'ingredients', 'categories'])
         ->withCount([
             'commentaries',
             'likes as likes_up_count' => fn ($q) => $q->where('likes.is_like', true),
             'likes as likes_down_count' => fn ($q) => $q->where('likes.is_like', false),
         ])
         ->orderByDesc('creation_date')
+        ->orderByDesc('id')
         ->get();
 }
 
@@ -116,7 +122,14 @@ public function saveProfile(): void
 </div>
 <div class="cards-grid">
 @foreach($this->recipes as $recipe)
+@if($this->isOwner && $recipe->status?->name !== \App\Models\RecipeStatus::PUBLISHED)
+<div class="profile-recipe-item">
 <x-recipe-card :recipe="$recipe" wire:key="profile-{{ $recipe->id }}" />
+<span class="profile-recipe-badge">{{ $recipe->status?->name === \App\Models\RecipeStatus::REJECTED ? 'Отклонён' : 'На модерации' }}</span>
+</div>
+@else
+<x-recipe-card :recipe="$recipe" wire:key="profile-{{ $recipe->id }}" />
+@endif
 @endforeach
 </div>
 </section>

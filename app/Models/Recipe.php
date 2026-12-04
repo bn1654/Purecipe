@@ -164,7 +164,7 @@ class Recipe extends Model
     public function scopeSortBy(Builder $query, ?string $sort): Builder
     {
         if ($sort !== 'l') {
-            return $query->orderByDesc('creation_date');
+            return $query->orderByDesc('creation_date')->orderByDesc('id');
         }
 
         // Most liked = likes minus dislikes (see the "likes" pivot table).

@@ -360,16 +360,37 @@ main {
     width: 27.396vw;
     border-radius: 30px;
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+}
+
+/* The preview keeps a fixed ratio, so cards stay aligned no matter which
+   dimensions the uploaded photo has. */
+.preview {
+    aspect-ratio: 526 / 251;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.preview a {
+    display: block;
+    height: 100%;
 }
 
 .preview img {
+    display: block;
     width: 100%;
+    height: 100%;
+    object-fit: cover;
     border-radius: 30px 30px 0 0;
 }
 
 .recipe-card-content {
     padding: 0 2% 2%;
     font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .recipe-stats {
@@ -415,6 +436,7 @@ main {
     justify-content: space-between;
     padding: 0 10%;
     font-size: 16px;
+    margin-top: auto;
 }
 
 /* ===== PAGE TITLES ===== */
@@ -2150,4 +2172,189 @@ input[type="number"]::-webkit-inner-spin-button {
     font-size: 20px;
     min-height: 120px;
     padding: 0.8em 1em;
+}
+/* ===== CREATE RECIPE FORM ===== */
+
+/* Number inputs inherit the look of the regular form inputs. */
+.time-number-input,
+.servings-info input,
+.ingredient-name-input,
+.ingredient-amount-input,
+.step-title-input,
+.step-textarea {
+    background-color: #ffffff;
+    color: #452A31;
+}
+
+.time-number-input {
+    border: 2px solid #e0d5c5;
+    border-radius: 10px;
+}
+
+.form-error {
+    color: #b23b3b;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.photo-upload-area {
+    display: block;
+    position: relative;
+}
+
+/* Visually hidden, but still clickable/usable inputs. */
+.photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.photo-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.photo-preview {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border: 2px solid #e0d5c5;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(69, 42, 49, 0.85);
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.photo-remove:hover {
+    background: #734836;
+}
+
+.ingredient-unit {
+    padding: 8px;
+    border: 1px solid #e0d5c5;
+    border-radius: 5px;
+    background: #F0ECDF;
+    color: #452A31;
+    text-align: center;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.step-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.step-number {
+    font-weight: 600;
+    color: #6b5b4f;
+}
+
+.step-image-block {
+    margin-top: 10px;
+}
+
+.step-image-preview {
+    position: relative;
+    width: 160px;
+    height: 120px;
+    border: 2px solid #e0d5c5;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.step-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.step-image-upload {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 2px dashed #c9b8a2;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #6b5b4f;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.step-image-upload:hover {
+    background: #F0ECDF;
+}
+
+.note-item {
+    position: relative;
+}
+
+.note-item .btn-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+}
+/* ===== PROFILE RECIPES: OWNER STATUS BADGE ===== */
+.profile-recipe-item {
+    position: relative;
+    display: flex;
+}
+
+.profile-recipe-item > .card {
+    width: 100%;
+}
+
+.profile-recipe-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: rgba(69, 42, 49, 0.88);
+    color: #F0ECDF;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
 }

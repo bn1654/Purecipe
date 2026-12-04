@@ -26,6 +26,7 @@ public function recipes()
             'likes as likes_down_count' => fn ($q) => $q->where('likes.is_like', false),
         ])
         ->orderByDesc('creation_date')
+        ->orderByDesc('id')
         ->take($this->limit)
         ->get();
 }

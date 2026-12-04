@@ -205,6 +205,62 @@
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                 };
 
+                // Approximate grams per unit: the recipe calories of an
+                // ingredient with a non-weight unit are estimated from it.
+                var INGREDIENT_UNIT_GRAMS = {
+                    'гр.': 1, 'гр': 1, 'мл.': 1, 'мл': 1,
+                    'кг.': 1000, 'кг': 1000, 'л.': 1000, 'л': 1000,
+                    'шт.': 50, 'шт': 50,
+                    'ст.л.': 20, 'ч.л.': 7,
+                    'щепотка': 2, 'по вкусу': 0
+                };
+
+                window.Purecipe.ingredientGrams = function (unit, amount) {
+                    var factor = INGREDIENT_UNIT_GRAMS[(unit || '').toLowerCase()];
+
+                    return (factor === undefined ? 1 : factor) * amount;
+                };
+
+                // Reactive measurement unit label for an ingredient row.
+                window.Purecipe.updateIngredientRow = function (input) {
+                    var row = input.closest('.ingredient-item');
+                    if (!row) return;
+
+                    var data = window.PurecipeIngredients || {};
+                    var info = data[input.value.trim()];
+                    var unit = row.querySelector('.ingredient-unit');
+
+                    if (unit) {
+                        unit.textContent = info ? info.unit : '—';
+                    }
+
+                    window.Purecipe.updateRecipeTotals();
+                };
+
+                // "Итого" shows calories (not grams) for the entered amounts.
+                window.Purecipe.updateRecipeTotals = function () {
+                    var data = window.PurecipeIngredients || {};
+                    var total = 0;
+
+                    document.querySelectorAll('.ingredient-item').forEach(function (row) {
+                        var nameInput = row.querySelector('.ingredient-name-input');
+                        var amountInput = row.querySelector('.ingredient-amount-input');
+
+                        if (!nameInput || !amountInput) return;
+
+                        var info = data[nameInput.value.trim()];
+                        if (!info) return;
+
+                        var amount = parseFloat(amountInput.value) || 0;
+                        var grams = window.Purecipe.ingredientGrams(info.unit, amount);
+
+                        total += (info.calories || 0) * grams / 100;
+                    });
+
+                    var output = document.getElementById('recipe-total-kcal');
+                    if (output) output.textContent = Math.round(total);
+                };
+
                 document.addEventListener('keydown', function (event) {
                     var box = overlay();
                     if (!box || !box.classList.contains('open')) return;

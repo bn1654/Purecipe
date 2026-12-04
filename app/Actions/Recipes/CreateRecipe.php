@@ -3,12 +3,12 @@
 namespace App\Actions\Recipes;
 
 use App\Models\Category;
+use App\Models\Image;
 use App\Models\Ingredient;
 use App\Models\Note;
 use App\Models\Recipe;
 use App\Models\RecipeStatus;
 use App\Models\Step;
-use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
 
 class CreateRecipe
@@ -21,7 +21,7 @@ class CreateRecipe
     public function execute(array $data, int $authorId): Recipe
     {
         return DB::transaction(function () use ($data, $authorId) {
-            $statusId = RecipeStatus::where('name', RecipeStatus::PENDING)->value('id')
+            $statusId = RecipeStatus::where('name', RecipeStatus::PUBLISHED)->value('id')
                 ?? RecipeStatus::query()->value('id');
 
             $recipe = Recipe::create([
@@ -34,6 +34,7 @@ class CreateRecipe
             ]);
 
             $this->syncCategories($recipe, (array) ($data['categories'] ?? []));
+            $this->syncImages($recipe, (array) ($data['image_paths'] ?? []));
             $this->syncIngredients($recipe, (array) ($data['ingredients'] ?? []));
             $this->createSteps($recipe, (array) ($data['steps'] ?? []));
             $this->createNotes($recipe, (array) ($data['notes'] ?? []));
@@ -61,6 +62,30 @@ class CreateRecipe
     }
 
     /**
+     * Attach the dish photos to the recipe, creating the image rows.
+     *
+     * @param  array<int, string>  $paths
+     */
+    private function syncImages(Recipe $recipe, array $paths): void
+    {
+        $ids = [];
+
+        foreach ($paths as $path) {
+            $path = trim((string) $path);
+
+            if ($path === '') {
+                continue;
+            }
+
+            $ids[] = Image::create(['path' => $path])->id;
+        }
+
+        if ($ids !== []) {
+            $recipe->images()->sync($ids);
+        }
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $rows
      */
     private function syncIngredients(Recipe $recipe, array $rows): void
@@ -68,20 +93,24 @@ class CreateRecipe
         $sync = [];
 
         foreach ($rows as $row) {
-            $name = trim((string) ($row['name'] ?? ''));
+            $id = (int) ($row['id'] ?? 0);
 
-            if ($name === '') {
+            if ($id <= 0) {
+                // Backwards compatible fallback: resolve by name.
+                $name = trim((string) ($row['name'] ?? ''));
+
+                if ($name === '') {
+                    continue;
+                }
+
+                $id = (int) Ingredient::where('name', $name)->value('id');
+            }
+
+            if ($id <= 0) {
                 continue;
             }
 
-            $unitId = Unit::where('name', $row['unit'] ?? null)->value('id');
-
-            $ingredient = Ingredient::firstOrCreate(
-                ['name' => $name],
-                ['default_unit_id' => $unitId]
-            );
-
-            $sync[$ingredient->id] = ['quantity' => (int) ($row['amount'] ?? 0)];
+            $sync[$id] = ['quantity' => (int) ($row['quantity'] ?? $row['amount'] ?? 0)];
         }
 
         if ($sync !== []) {
@@ -95,14 +124,25 @@ class CreateRecipe
     private function createSteps(Recipe $recipe, array $steps): void
     {
         foreach ($steps as $step) {
+            $title = trim((string) ($step['title'] ?? ''));
             $description = trim((string) ($step['description'] ?? ''));
 
-            if ($description === '') {
+            if ($title === '' && $description === '') {
                 continue;
             }
 
+            $text = match (true) {
+                $title !== '' && $description !== '' => $title.'. '.$description,
+                $description !== '' => $description,
+                default => $title,
+            };
+
+            $imagePath = trim((string) ($step['image_path'] ?? ''));
+            $imageId = $imagePath !== '' ? Image::create(['path' => $imagePath])->id : null;
+
             Step::create([
-                'description' => $description,
+                'description' => mb_substr($text, 0, 255),
+                'step_image_id' => $imageId,
                 'recipe_id' => $recipe->id,
             ]);
         }
