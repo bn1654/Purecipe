@@ -13,11 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class CreateRecipe
 {
-    /**
-     * Persist a new recipe with its categories, ingredients, steps and notes.
-     *
-     * @param  array<string, mixed>  $data
-     */
+    
     public function execute(array $data, int $authorId): Recipe
     {
         return DB::transaction(function () use ($data, $authorId) {
@@ -43,9 +39,6 @@ class CreateRecipe
         });
     }
 
-    /**
-     * @param  array<int, string>  $names
-     */
     private function syncCategories(Recipe $recipe, array $names): void
     {
         $names = array_values(array_filter(array_map('trim', $names)));
@@ -61,11 +54,6 @@ class CreateRecipe
         }
     }
 
-    /**
-     * Attach the dish photos to the recipe, creating the image rows.
-     *
-     * @param  array<int, string>  $paths
-     */
     private function syncImages(Recipe $recipe, array $paths): void
     {
         $ids = [];
@@ -85,9 +73,6 @@ class CreateRecipe
         }
     }
 
-    /**
-     * @param  array<int, array<string, mixed>>  $rows
-     */
     private function syncIngredients(Recipe $recipe, array $rows): void
     {
         $sync = [];
@@ -96,7 +81,7 @@ class CreateRecipe
             $id = (int) ($row['id'] ?? 0);
 
             if ($id <= 0) {
-                // Backwards compatible fallback: resolve by name.
+
                 $name = trim((string) ($row['name'] ?? ''));
 
                 if ($name === '') {
@@ -118,9 +103,6 @@ class CreateRecipe
         }
     }
 
-    /**
-     * @param  array<int, array<string, mixed>>  $steps
-     */
     private function createSteps(Recipe $recipe, array $steps): void
     {
         foreach ($steps as $step) {
@@ -148,9 +130,6 @@ class CreateRecipe
         }
     }
 
-    /**
-     * @param  array<int, string>  $notes
-     */
     private function createNotes(Recipe $recipe, array $notes): void
     {
         foreach ($notes as $text) {

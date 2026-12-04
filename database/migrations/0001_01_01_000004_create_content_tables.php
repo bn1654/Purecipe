@@ -6,18 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    
     public function up(): void
     {
-        // ===== Images =====
+
         Schema::create('images', function (Blueprint $table) {
             $table->id();
             $table->string('path', 255);
         });
 
-        // ===== Ingredients =====
         Schema::create('ingredients', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
@@ -28,7 +25,6 @@ return new class extends Migration
             $table->integer('calories')->nullable();
         });
 
-        // ===== Recipes =====
         Schema::create('recipes', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
@@ -40,7 +36,6 @@ return new class extends Migration
             $table->foreignId('status_id')->constrained('recipe_statuses', 'id');
         });
 
-        // ===== Recipe <-> Category pivot =====
         Schema::create('recipe_categories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('category_id')->constrained('categories', 'id')->cascadeOnDelete();
@@ -48,7 +43,6 @@ return new class extends Migration
             $table->unique(['recipe_id', 'category_id']);
         });
 
-        // ===== Recipe <-> Ingredient pivot =====
         Schema::create('recipe_ingredients', function (Blueprint $table) {
             $table->id();
             $table->foreignId('ingredient_id')->constrained('ingredients', 'id')->cascadeOnDelete();
@@ -57,7 +51,6 @@ return new class extends Migration
             $table->unique(['recipe_id', 'ingredient_id']);
         });
 
-        // ===== Recipe <-> Image pivot =====
         Schema::create('recipe_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('image_id')->constrained('images', 'id')->cascadeOnDelete();
@@ -66,9 +59,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('recipe_images');

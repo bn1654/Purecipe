@@ -26,8 +26,6 @@
         $caloriesSum = (int) $recipe->ingredients->sum(fn ($i) => (int) ($i->calories ?? 0));
         $calories = $caloriesSum > 0 ? $caloriesSum : '—';
 
-        // Ingredient tags act like a progress bar: the filled part reflects the
-        // ingredient's share of the recipe (by quantity).
         $totalQty = (int) $recipe->ingredients->sum(fn ($i) => (int) ($i->pivot->quantity ?? 0));
 
         foreach ($recipe->ingredients->take(4) as $ingredient) {

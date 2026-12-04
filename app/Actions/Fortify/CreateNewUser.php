@@ -13,11 +13,6 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
 
-    /**
-     * Validate and create a newly registered user.
-     *
-     * @param  array<string, mixed>  $input
-     */
     public function create(array $input): User
     {
         Validator::make($input, [
@@ -38,8 +33,6 @@ class CreateNewUser implements CreatesNewUsers
             'registration_date' => now()->toDateString(),
         ]);
 
-        // Email verification is not enabled as a Fortify feature, so mark the
-        // freshly registered account as verified right away.
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $user;

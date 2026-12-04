@@ -109,6 +109,9 @@ public function saveProfile(): void
 </div>
 @endif
 </div>
+@if($this->user->isAdmin())
+<div class="profile-role">Администратор</div>
+@endif
 <div>Зарегистрирован {{ $this->registeredAt }}</div>
 </div>
 </div>

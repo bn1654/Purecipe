@@ -42,7 +42,6 @@
             var map = isCategory ? categoryMap : ingredientMap;
             var target = norm(value);
 
-            // If a chip with the same label already exists, just check it.
             var existing = null;
             chips.querySelectorAll('.filter-chip').forEach(function (label) {
                 var span = label.querySelector('span');
@@ -60,7 +59,6 @@
                 return;
             }
 
-            // Otherwise create a new checked chip from the known options.
             var key = findKey(map, value);
             if (key === null) {
                 return;

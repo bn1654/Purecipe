@@ -47,8 +47,6 @@ return [
             'report' => false,
         ],
 
-        // Uploaded images (avatars, recipe photos, steps) — stored OUTSIDE the
-        // public directory (not committed to git) and served via the media route.
         'uploads' => [
             'driver' => 'local',
             'root' => storage_path('app/uploads'),

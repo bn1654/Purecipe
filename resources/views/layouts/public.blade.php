@@ -37,7 +37,11 @@
                     </div>
                     <div class="right-nav">
                         @auth
-                            <a href="{{ route('recipes.create') }}" class="long-link">Добавить рецепты</a>
+                            @if(auth()->user()?->isAdmin())
+                                <a href="{{ route('admin.dashboard') }}" class="long-link admin-panel-link">Открыть административную панель</a>
+                            @else
+                                <a href="{{ route('recipes.create') }}" class="long-link">Добавить рецепты</a>
+                            @endif
                             <div class="user-menu">
                                 <button type="button" class="login-link user-menu-toggle" onclick="this.closest('.user-menu').classList.toggle('open')">
                                     <div class="login-image">
@@ -121,7 +125,6 @@
                 }
             });
 
-            // Report modal: opened/closed by Livewire browser events.
             window.addEventListener('open-report', function () {
                 var modal = document.getElementById('report-form-modal');
                 if (modal) {
@@ -134,9 +137,19 @@
                 if (modal) {
                     modal.classList.remove('open');
                 }
+
+                var toast = document.getElementById('report-success-toast');
+
+                if (toast) {
+                    setTimeout(function () { toast.classList.add('is-hidden'); }, 4000);
+                    setTimeout(function () {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 4400);
+                }
             });
 
-            // Image lightbox (recipe gallery: switchable; step images: single).
             window.Purecipe = window.Purecipe || {};
             (function () {
                 var images = [];
@@ -191,8 +204,6 @@
                     render();
                 };
 
-                // Instant servings +/- (updates the input on the client, then
-                // a debounced Livewire request recalculates the values).
                 window.Purecipe.stepServings = function (button, delta) {
                     var wrap = button.closest('.servings-wrapper-detail');
                     if (!wrap) return;
@@ -205,8 +216,6 @@
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                 };
 
-                // Approximate grams per unit: the recipe calories of an
-                // ingredient with a non-weight unit are estimated from it.
                 var INGREDIENT_UNIT_GRAMS = {
                     'гр.': 1, 'гр': 1, 'мл.': 1, 'мл': 1,
                     'кг.': 1000, 'кг': 1000, 'л.': 1000, 'л': 1000,
@@ -221,7 +230,6 @@
                     return (factor === undefined ? 1 : factor) * amount;
                 };
 
-                // Reactive measurement unit label for an ingredient row.
                 window.Purecipe.updateIngredientRow = function (input) {
                     var row = input.closest('.ingredient-item');
                     if (!row) return;
@@ -237,7 +245,6 @@
                     window.Purecipe.updateRecipeTotals();
                 };
 
-                // "Итого" shows calories (not grams) for the entered amounts.
                 window.Purecipe.updateRecipeTotals = function () {
                     var data = window.PurecipeIngredients || {};
                     var total = 0;

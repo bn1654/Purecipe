@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 
 class RecipeController extends Controller
 {
-    /**
-     * Search recipes with query, category and ingredient filters plus sorting.
-     */
+    
     public function search(Request $request): View
     {
         $q = trim((string) $request->string('q'));
@@ -43,12 +41,6 @@ class RecipeController extends Controller
         ]);
     }
 
-    /**
-     * Merge selected ids with an optional free-text name (from the autocomplete input).
-     *
-     * @param  array<int, mixed>  $ids
-     * @return array<int, int>
-     */
     private function resolveIds(array $ids, string $name, string $modelClass): array
     {
         $ids = array_values(array_filter(array_map('intval', $ids)));

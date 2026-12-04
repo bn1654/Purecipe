@@ -62,16 +62,11 @@ class User extends Authenticatable
     }
 
 
-    /**
-     * Determine whether the user has the administrator role.
-     */
     public function isAdmin(): bool
     {
         return $this->role?->name === Role::ADMIN;
     }
 
-
-    // ===== Relationships =====
 
     public function role()
     {
@@ -93,18 +88,12 @@ class User extends Authenticatable
         return $this->hasMany(Commentary::class, 'author_id');
     }
 
-    /**
-     * Recipe votes cast by this user (the "likes" pivot table).
-     */
     public function recipeLikes()
     {
         return $this->belongsToMany(Recipe::class, 'likes')
             ->withPivot('is_like');
     }
 
-    /**
-     * Commentary votes cast by this user (the "commentary_likes" pivot table).
-     */
     public function commentaryLikes()
     {
         return $this->belongsToMany(Commentary::class, 'commentary_likes')

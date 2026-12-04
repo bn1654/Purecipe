@@ -43,6 +43,9 @@ COPY --chown=app:app . .
 COPY --from=vendor --chown=app:app /app/vendor ./vendor
 COPY --from=assets --chown=app:app /app/public/build ./public/build
 
+RUN php artisan package:discover --ansi \
+    || rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+
 RUN chown -R app:app storage bootstrap/cache
 
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf

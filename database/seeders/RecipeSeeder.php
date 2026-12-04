@@ -20,9 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 class RecipeSeeder extends Seeder
 {
-    /**
-     * Demo recipes with all related records, so pages render with real data.
-     */
+    
     public function run(): void
     {
         $publishedId = RecipeStatus::where('name', RecipeStatus::PUBLISHED)->value('id');
@@ -56,7 +54,6 @@ class RecipeSeeder extends Seeder
             ]
         );
 
-        // Give demo users avatars (template images are allowed to live in public/media).
         $author->update([
             'avatar_id' => Image::firstOrCreate(['path' => 'media/images/user-avatar.png'])->id,
         ]);
@@ -70,9 +67,6 @@ class RecipeSeeder extends Seeder
         }
     }
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
     private function recipesData(): array
     {
         return [
@@ -124,9 +118,6 @@ class RecipeSeeder extends Seeder
         ];
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     */
     private function seedRecipe(array $data, int $index, User $author, User $commenter, int $publishedId, ?int $commentStatusId, ?int $gramUnitId): void
     {
         $recipe = Recipe::updateOrCreate(
@@ -140,19 +131,16 @@ class RecipeSeeder extends Seeder
             ]
         );
 
-        // Categories
         $recipe->categories()->sync(
             Category::whereIn('name', $data['categories'])->pluck('id')->all()
         );
 
-        // Images (unique image_id => own rows per recipe, so always create new rows)
         $imageIds = [Image::create(['path' => 'media/images/preview.png'])->id];
         foreach (['media/images/preview-detail.png', 'media/images/preview-detail2.png'] as $extraPath) {
             $imageIds[] = Image::create(['path' => $extraPath])->id;
         }
         $recipe->images()->sync($imageIds);
 
-        // Nutrition per 100 g by ingredient name: [carbs, proteins, lipids].
         $macros = [
             'Свинина' => [0, 27, 16],
             'Курица' => [0, 31, 3],
@@ -181,7 +169,6 @@ class RecipeSeeder extends Seeder
             'Соль' => [0, 0, 0],
         ];
 
-        // Ingredients with quantities
         $ingredientSync = [];
         foreach ($data['ingredients'] as [$ingName, $qty, $calories]) {
             [$carbs, $proteins, $lipids] = $macros[$ingName] ?? [0, 0, 0];
@@ -200,7 +187,6 @@ class RecipeSeeder extends Seeder
         }
         $recipe->ingredients()->sync($ingredientSync);
 
-        // Steps
         $recipe->steps()->delete();
         foreach ($data['steps'] as $stepIndex => $text) {
             $stepImage = Image::create(['path' => 'media/images/step-image'.(($stepIndex % 4) + 1).'.png']);
@@ -211,13 +197,11 @@ class RecipeSeeder extends Seeder
             ]);
         }
 
-        // Notes
         $recipe->notes()->delete();
         foreach ($data['notes'] as $noteText) {
             Note::create(['text' => $noteText, 'recipe_id' => $recipe->id]);
         }
 
-        // Commentaries
         if ($recipe->commentaries()->count() === 0) {
             $comments = [
                 'Очень вкусно, спасибо!',
@@ -233,7 +217,6 @@ class RecipeSeeder extends Seeder
                     'status_id' => $commentStatusId,
                 ]);
 
-                // Seed comment votes (likes minus dislikes).
                 DB::table('commentary_likes')->updateOrInsert(
                     ['user_id' => $author->id, 'commentary_id' => $commentary->id],
                     ['is_like' => true]
@@ -248,7 +231,6 @@ class RecipeSeeder extends Seeder
             }
         }
 
-        // Seed recipe votes so "most liked" sorting has real data.
         DB::table('likes')->updateOrInsert(
             ['user_id' => $commenter->id, 'recipe_id' => $recipe->id],
             ['is_like' => true]

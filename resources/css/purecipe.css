@@ -1,6 +1,3 @@
-/* Purecipe Public Styles - converted from prototypes */
-
-/* ===== RESET & BASE ===== */
 body {
     font-family: 'Roboto', sans-serif;
     margin: 0;
@@ -8,7 +5,6 @@ body {
     min-height: 100vh;
 }
 
-/* ===== HEADER ===== */
 .public-header {
     background: linear-gradient(#E6D1AA 10%, #734836 250%);
 }
@@ -32,7 +28,6 @@ body {
     color: #452A31;
 }
 
-/* ===== NAV ===== */
 .left-nav {
     display: flex;
     align-items: center;
@@ -56,7 +51,6 @@ body {
     white-space: nowrap;
 }
 
-/* ===== SEARCH FORM ===== */
 .find-form {
     display: flex;
 }
@@ -80,7 +74,6 @@ body {
     cursor: pointer;
 }
 
-/* ===== LOGIN LINK ===== */
 .login-link {
     display: flex;
     align-items: center;
@@ -92,7 +85,6 @@ body {
     text-decoration: none;
 }
 
-/* ===== USER DROPDOWN ===== */
 .user-menu {
     position: relative;
 }
@@ -149,7 +141,6 @@ body {
     color: #F0ECDF;
 }
 
-/* ===== MAIN & WRAPPER ===== */
 main {
     min-height: 800px;
 }
@@ -161,7 +152,6 @@ main {
     padding-bottom: 0.5em;
 }
 
-/* ===== FILTER SEARCH SECTION ===== */
 .filter-search-section {
     display: flex;
     flex-direction: column;
@@ -293,7 +283,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== RECOMMENDATIONS / CARDS GRID ===== */
 .recommendations {
     display: flex;
     flex-direction: column;
@@ -354,7 +343,6 @@ main {
     margin-bottom: 2%;
 }
 
-/* ===== CARD ===== */
 .card {
     background-color: #E6D1AA;
     width: 27.396vw;
@@ -364,8 +352,6 @@ main {
     flex-direction: column;
 }
 
-/* The preview keeps a fixed ratio, so cards stay aligned no matter which
-   dimensions the uploaded photo has. */
 .preview {
     aspect-ratio: 526 / 251;
     overflow: hidden;
@@ -439,7 +425,6 @@ main {
     margin-top: auto;
 }
 
-/* ===== PAGE TITLES ===== */
 .page-title {
     text-align: center;
     font-size: 64px;
@@ -453,7 +438,6 @@ main {
     color: #452A31;
 }
 
-/* ===== RECIPE DETAIL ===== */
 .recipe-detail-container {
     display: flex;
     flex-direction: column;
@@ -480,8 +464,6 @@ main {
     box-sizing: border-box;
 }
 
-/* Pin the recipe menu wrapper to the right edge of the title row so the
-   three-dot no longer sits inline right after the centered title text. */
 .recipe-info-title > .profile-menu-wrap {
     position: absolute;
     right: 0;
@@ -651,7 +633,6 @@ main {
     padding-right: 1em;
 }
 
-/* ===== NUTRITION ===== */
 .nutrition-section {
     font-size: 32px;
 }
@@ -694,7 +675,6 @@ main {
     text-align: center;
 }
 
-/* ===== PREPARATION ===== */
 .preparation-section {
     display: flex;
     flex-direction: column;
@@ -748,7 +728,6 @@ main {
     margin: 0;
 }
 
-/* ===== RATING ===== */
 .rating-section {
     font-size: 48px;
     width: 100%;
@@ -770,7 +749,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== COMMENTS ===== */
 .comments-section {
     width: 100%;
 }
@@ -851,7 +829,6 @@ main {
     font-weight: bold;
 }
 
-/* ===== RECIPE CREATE FORM ===== */
 .recipe-form-container {
     margin-top: 40px;
     margin-bottom: 40px;
@@ -959,7 +936,6 @@ main {
     background: rgba(184, 149, 106, 0.1);
 }
 
-/* ===== PHOTO UPLOAD ===== */
 .photo-upload-area {
     border: 3px dashed #c9b8a2;
     border-radius: 15px;
@@ -991,7 +967,6 @@ main {
     color: #999;
 }
 
-/* ===== INGREDIENTS LIST IN FORM ===== */
 .servings-info {
     text-align: center;
     margin-bottom: 15px;
@@ -1081,7 +1056,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== STEPS IN FORM ===== */
 .steps-container {
     margin-top: 20px;
 }
@@ -1113,7 +1087,6 @@ main {
     min-height: 60px;
 }
 
-/* ===== NOTES IN FORM ===== */
 .notes-container {
     margin-top: 20px;
 }
@@ -1135,7 +1108,6 @@ main {
     font-size: 13px;
 }
 
-/* ===== BUTTONS ===== */
 .btn {
     border: none;
     font-size: 20px;
@@ -1177,7 +1149,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== AUTH ===== */
 .auth-container {
     display: flex;
     flex-direction: column;
@@ -1272,7 +1243,6 @@ main {
     line-height: 1.4;
 }
 
-/* ===== USER PAGE ===== */
 .user-information {
     display: flex;
     gap: 2.5vw;
@@ -1336,7 +1306,6 @@ main {
     font-weight: bold;
 }
 
-/* ===== ADMIN PAGE ===== */
 .admin-page-title {
     text-align: center;
     font-size: 64px;
@@ -1415,7 +1384,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== REPORTS ===== */
 .reports-section h2 {
     font-size: 40px;
     color: #452A31;
@@ -1534,7 +1502,6 @@ main {
     cursor: pointer;
 }
 
-/* ===== ERROR / INFO PAGES ===== */
 .error-container {
     display: flex;
     justify-content: center;
@@ -1569,7 +1536,6 @@ main {
     margin-bottom: 40px;
 }
 
-/* ===== FOOTER ===== */
 .public-footer {
     background: linear-gradient(#E6D1AA 20%, #734836 250%);
     display: flex;
@@ -1617,12 +1583,10 @@ main {
     display: block;
 }
 
-/* ===== HELPERS ===== */
 .flex-div {
     display: flex;
 }
 
-/* ===== FILTER (two-column chips) ===== */
 .filter-form > .filter-columns {
     display: flex;
     gap: 4%;
@@ -1700,7 +1664,6 @@ main {
     font-size: 16px;
 }
 
-/* ===== RECIPE FEED (infinite scroll) ===== */
 .recipe-feed {
     width: 100%;
     display: flex;
@@ -1742,7 +1705,6 @@ main {
     text-align: center;
 }
 
-/* ===== USERNAME LINKS ===== */
 .author-link {
     color: inherit;
     text-decoration: none;
@@ -1752,7 +1714,6 @@ main {
     text-decoration: underline;
 }
 
-/* ===== PROFILE PAGE ===== */
 [x-cloak] {
     display: none !important;
 }
@@ -1891,7 +1852,6 @@ main {
     margin-top: 12px;
 }
 
-/* ===== PROFILE EDIT FORM ===== */
 .profile-edit-form {
     width: 100%;
 }
@@ -2001,7 +1961,6 @@ main {
     padding: 0.6em 2em;
 }
 
-/* ===== AVATARS ON SITE ===== */
 .login-link .login-image {
     width: 32px;
     height: 32px;
@@ -2041,7 +2000,6 @@ main {
     border-radius: 50%;
 }
 
-/* ===== IMAGE LIGHTBOX ===== */
 .clickable-image {
     cursor: zoom-in;
 }
@@ -2137,7 +2095,6 @@ main {
     }
 }
 
-/* ===== NUMBER INPUT (no spinners, +/- buttons are used instead) ===== */
 input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
@@ -2149,7 +2106,6 @@ input[type="number"]::-webkit-inner-spin-button {
     margin: 0;
 }
 
-/* ===== RATING THANKS ===== */
 .rating-thanks {
     font-size: 28px;
     font-weight: 600;
@@ -2158,7 +2114,6 @@ input[type="number"]::-webkit-inner-spin-button {
     margin-top: 0.5em;
 }
 
-/* ===== COMMENTS (bigger, readable) ===== */
 .comment-text {
     font-size: 26px;
     margin: 1em 0;
@@ -2173,9 +2128,7 @@ input[type="number"]::-webkit-inner-spin-button {
     min-height: 120px;
     padding: 0.8em 1em;
 }
-/* ===== CREATE RECIPE FORM ===== */
 
-/* Number inputs inherit the look of the regular form inputs. */
 .time-number-input,
 .servings-info input,
 .ingredient-name-input,
@@ -2202,7 +2155,6 @@ input[type="number"]::-webkit-inner-spin-button {
     position: relative;
 }
 
-/* Visually hidden, but still clickable/usable inputs. */
 .photo-input {
     position: absolute;
     width: 1px;
@@ -2335,7 +2287,7 @@ input[type="number"]::-webkit-inner-spin-button {
     height: 24px;
     font-size: 14px;
 }
-/* ===== PROFILE RECIPES: OWNER STATUS BADGE ===== */
+
 .profile-recipe-item {
     position: relative;
     display: flex;
@@ -2357,4 +2309,191 @@ input[type="number"]::-webkit-inner-spin-button {
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
+}
+
+.profile-role {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #734836;
+}
+
+.admin-panel-link {
+    white-space: nowrap;
+}
+
+.right-nav:has(.admin-panel-link) {
+    gap: 5%;
+}
+
+.tag-button {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    color: #F0ECDF;
+}
+
+.tag-button:hover {
+    background: #734836;
+}
+
+.tag.is-active {
+    background: #734836;
+    box-shadow: inset 0 0 0 2px #F0ECDF;
+}
+
+.admin-empty {
+    margin: 0;
+    color: #6b5b4f;
+    font-size: 14px;
+}
+
+.admin-edit-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 20px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: 12px;
+    background: #F7F3E8;
+}
+
+.admin-edit-form--single {
+    grid-template-columns: 1fr;
+}
+
+.admin-edit-form .form-input,
+.admin-edit-form .form-select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-group--wide {
+    grid-column: 1 / -1;
+}
+
+.admin-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.admin-form-actions .btn,
+.admin-form-actions .btn-delete {
+    padding: 10px 22px;
+}
+
+.btn-delete {
+    background: #b23b3b;
+    color: #ffffff;
+    border: none;
+    border-radius: 28px;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.btn-delete:hover {
+    background: #8f2f2f;
+}
+
+.reports-column {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.report-recipe-card {
+    margin: 15px 0;
+}
+
+.report-recipe-card .card {
+    width: 100%;
+    
+    color: #452A31;
+}
+
+.report-empty {
+    margin: 0;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 18px;
+    text-align: center;
+}
+
+.report-card.recipe-card .report-empty {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.report-card.comment-card .report-empty {
+    background-color: #ffffff;
+    color: #452A31;
+}
+
+.app-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: min(92vw, 440px);
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: #452A31;
+    color: #F0ECDF;
+    font-size: 18px;
+    line-height: 1.3;
+    box-shadow: 0 10px 24px rgba(69, 42, 49, 0.35);
+    animation: toast-in 0.25s ease;
+}
+
+.app-toast-text {
+    flex: 1;
+}
+
+.app-toast-close {
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.app-toast-close:hover {
+    opacity: 1;
+}
+
+.app-toast.is-hidden {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.rating-already {
+    margin-top: 0.5em;
+    font-size: 28px;
+    font-weight: 600;
+    color: #734836;
+    text-align: center;
 }

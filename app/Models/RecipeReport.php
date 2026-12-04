@@ -6,19 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Support\Carbon;
 
-/**
- * @property int $id
- * @property int $recipe_id
- * @property int $author_id
- * @property string $reason
- * @property int $status_id
- * @property Carbon $report_date
- */
 #[Fillable(['recipe_id', 'author_id', 'reason', 'status_id', 'report_date'])]
 class RecipeReport extends Model
 {
     public $timestamps = false;
-
 
     protected function casts(): array
     {
@@ -26,7 +17,6 @@ class RecipeReport extends Model
             'report_date' => 'date',
         ];
     }
-
 
     public function recipe()
     {
